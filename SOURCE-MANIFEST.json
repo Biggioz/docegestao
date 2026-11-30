@@ -60,7 +60,7 @@
     },
     {
       "path": "docs/SOURCES.md",
-      "sha256": "00cdc0d85d0edba844289bcb879188e9c64a796fa7e70248ee8549f749757f28"
+      "sha256": "cb32a965f4dc2f42d50f398e3e6f573ed6eaab1c2606f7213aeaf9d387f7046f"
     },
     {
       "path": "docs/STATUS.md",
@@ -360,7 +360,7 @@
     },
     {
       "path": "sites/docegestao/web/refresh.css",
-      "sha256": "02b154bc372524986382d6447ab2cbf1828da1b9d1a39c757dfa12296b64fb67"
+      "sha256": "2ac4833ed0cd14f68846d192120f505685dda1fed9bf00f5961848e380df84ff"
     },
     {
       "path": "sites/docegestao/web/routes.js",
@@ -740,7 +740,7 @@
     },
     {
       "path": "web/refresh.css",
-      "sha256": "02b154bc372524986382d6447ab2cbf1828da1b9d1a39c757dfa12296b64fb67"
+      "sha256": "2ac4833ed0cd14f68846d192120f505685dda1fed9bf00f5961848e380df84ff"
     },
     {
       "path": "web/routes.js",
@@ -766,5 +766,6 @@
       "path": "web/ui-model.js",
       "sha256": "4f6b42bb5f743a78d8def216f5d0f257e030d7b7fab4e557cd1aab66f3defd1f"
     }
-  ]
+  ],
+  "hashBasis": "SHA-256 of the Git blob contents; excludes this manifest itself"
 }
