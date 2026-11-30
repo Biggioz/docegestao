@@ -1,0 +1,111 @@
+import { formValues, inputValue, scaledInteger } from './number-inputs.js';
+export {
+  compactEquipmentRow as equipmentRow,
+  compactKitchenForm as kitchenForm,
+} from './preparation.js';
+import { equipmentInput } from './preparation.js';
+export function kitchenInput(form, context) {
+  const b = formValues(form),
+    v = (row, name) => inputValue(row.querySelector('[name=' + name + ']')),
+    num = (x, scale = 1) => scaledInteger(x, scale);
+  return {
+    journey: true,
+    minimal: true,
+    extraKinds: b.extraKinds,
+    name: b.name,
+    preparation: b.preparation,
+    instructions: b.instructions,
+    productId: b.productId || undefined,
+    productVersion: context.version,
+    expectedRecipeId: context.expectedRecipeId || '',
+    yield: num(b.yield),
+    activeMinutes:
+      b.activeHours === '' && b.activeMinutes === ''
+        ? null
+        : (num(b.activeHours, 60) || 0) + (num(b.activeMinutes) || 0),
+    noHeating: b.noHeating === 'on',
+    extra: num(b.extra),
+    extraComplete: b.extraComplete === 'on',
+    extraDescription: b.extraDescription,
+    includedLabor: num(b.includedLabor),
+    costsReviewed: b.costsReviewed === 'on',
+    equipmentUses: [...form.querySelectorAll('[data-equipment-row]')].map((row) => {
+      if (row.dataset.minimal) return equipmentInput(row);
+      const id = v(row, 'equipmentId');
+      return {
+        equipmentId: id || undefined,
+        version: Number(row.dataset.version) || undefined,
+        minutes: num(v(row, 'equipmentMinutes')),
+        preheatMinutes: num(v(row, 'preheatMinutes')),
+        sharePercent: num(v(row, 'sharePercent')),
+        configuration: id
+          ? undefined
+          : {
+              name: v(row, 'equipmentName') || v(row, 'device'),
+              device: v(row, 'device'),
+              kind: v(row, 'energyKind'),
+              rateMilli: num(v(row, 'rate'), 1000),
+              unitPrice: num(v(row, 'unitPrice'), 100),
+              bottleMassMilli: num(v(row, 'bottleMass'), 1000),
+              bottlePrice: num(v(row, 'bottlePrice'), 100),
+              evidence: v(row, 'equipmentEvidence'),
+            },
+      };
+    }),
+    lines: [...form.querySelectorAll('[data-guided-line]')].map((row) => ({
+      ingredientId: v(row, 'ingredientId') || undefined,
+      name: v(row, 'newName'),
+      unit: v(row, 'unit'),
+      amount: num(v(row, 'amount'), 1000),
+      ...(v(row, 'referenceTotal') || v(row, 'referenceAmount')
+        ? {
+            reference: {
+              total: num(v(row, 'referenceTotal'), 100),
+              amount: num(v(row, 'referenceAmount'), 1000),
+            },
+          }
+        : {}),
+    })),
+  };
+}
+export function kitchenSummary(out, c) {
+  const s = out.preparationSummary;
+  if (!s) return '<p>Custo ainda não disponível.</p>';
+  const label =
+    s.state === 'partial'
+      ? 'Custo parcial'
+      : s.state === 'estimated'
+        ? 'Custo com valores aproximados'
+        : 'Confirmado';
+  return (
+    '<div class="prep-summary-title"><h3>Resumo de custo</h3><span class="badge">' +
+    c.h(label) +
+    '</span></div>' +
+    s.rows
+      .map(
+        (row) =>
+          '<div class="prep-cost-row"><span>' +
+          c.h(row.label) +
+          (row.estimated ? ' ≈' : '') +
+          '</span><strong>' +
+          c.cash(row.value) +
+          '</strong></div>',
+      )
+      .join('') +
+    '<div class="prep-cost-row prep-total"><strong>Custo conhecido por fornada</strong><strong>' +
+    c.cash(s.total) +
+    '</strong></div><div class="prep-cost-row"><span>Rendimento</span><strong>' +
+    s.yield +
+    ' unidades</strong></div><div class="prep-cost-row prep-unit"><strong>Custo por unidade</strong><strong>' +
+    c.cash(s.unit) +
+    '</strong></div>' +
+    (s.missing.length
+      ? '<details class="prep-pending"><summary>O que falta conferir</summary><ul>' +
+        s.missing.map((m) => '<li>' + c.h(m) + '</li>').join('') +
+        '</ul></details>'
+      : '') +
+    '<small>Referência de custo; não é lucro, pagamento ou produção. ' +
+    c.h(s.formula) +
+    '</small>'
+  );
+}

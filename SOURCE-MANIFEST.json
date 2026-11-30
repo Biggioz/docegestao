@@ -1,0 +1,770 @@
+{
+  "format": 1,
+  "date": "2026-11-30",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "e30c3a27d717e4feeca73476d303a9673f993ad5bc10ae22a3bfea76aee6edf7"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "a1de55e059c67bbd9af4994e715a74f080755d94ac78bc6138f8641ef77fac5b"
+    },
+    {
+      "path": ".prettierignore",
+      "sha256": "923ba2b11ab75f5205eb715528468aaad00d92bb30c399c02cdd03a8675ca49e"
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "d7fa1c1dee12b930b45e1f8c465b07da95fa519cfd9e3e503c76dc762617b1fb"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "0540923271afc5279cbbca7de7de6c7e008322b64887f12c35f439b26703139b"
+    },
+    {
+      "path": "Iniciar-DoceGestao.cmd",
+      "sha256": "aaaa7e2f42b1d3be83508402e22c36b028bd2d97b406a677107afc03381df839"
+    },
+    {
+      "path": "PUBLICATION.md",
+      "sha256": "edf13b16a0ef7e9f8c747c47325619f36bae9261b6ca5c79758a601df54ce4af"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b2dd76b8c79b60e501c1d1a17cffb8cf4c2d99d52bc1819afb920970a67fc849"
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "df94f30565e0a510aa49c57223c4d1917bcc1c71a08a11acc1d7054103419baf"
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "831e7d5a794064266fce0830d9d0cabdddd8a3f2995b4c89ddf558ddacf48e35"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "08d2b775c3986898637ee96c8f017c41d1813d6e288793cf5ea90f81cc66f011"
+    },
+    {
+      "path": "docs/FINANCIAL-AUDIT-006.md",
+      "sha256": "71f8d9865cf184e56d9ebbae559fb29403bca66f364b83fab4231164c27b122a"
+    },
+    {
+      "path": "docs/OPERATIONS.md",
+      "sha256": "4b15b03106bdec1499de468710aba7c4c04fa890c8a4b0c50fa25c6210b6dfc4"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "sha256": "f4da50b09cec03ab5d1cc3784565f9ef74770530ab3d27e8f1e16f1743bf8893"
+    },
+    {
+      "path": "docs/SOURCES.md",
+      "sha256": "00cdc0d85d0edba844289bcb879188e9c64a796fa7e70248ee8549f749757f28"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "e971c8a325e577f5298d6b1812b8353b72540a016396d9d978c757cab5d0553b"
+    },
+    {
+      "path": "docs/roles/FINANCIAL-AUDITOR.md",
+      "sha256": "b8037ded84356845bf8221daba5c3d7eeca4d005e3db8e1e5192133c38d65b92"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "adf55003d8cc1cf7e632c1b6c1f463d44db2afbc8063f589b5a20e5afc9da571"
+    },
+    {
+      "path": "package.json",
+      "sha256": "431f26b4b8e2a246a0f93510ca6c7182caf2902aa212859291b2eccd0d4e5ab8"
+    },
+    {
+      "path": "scripts/audit-finance.mjs",
+      "sha256": "b64c75c04b0f34dc58b199ea73bf244368b8759ef1ad45759fd2284353666153"
+    },
+    {
+      "path": "scripts/backup.mjs",
+      "sha256": "fc9c3a8188d8a5993119e5a718d8e33650a327c7053c6d2369d4a7f9eb0ac013"
+    },
+    {
+      "path": "scripts/check.mjs",
+      "sha256": "10ba36c650c9433c674a25d12a4fb66cd7ce22a19beb0e5851a5d123e47894bc"
+    },
+    {
+      "path": "scripts/demo-completo.mjs",
+      "sha256": "9bbcf53ca1976254746ce8303864929d7ddfa48916688ac8bce673a2e82ddf82"
+    },
+    {
+      "path": "scripts/demo-finance-planning.mjs",
+      "sha256": "f9501726e396cb48ad94429f05ce645b3273d9106d8e2ced196b64f5360a9e51"
+    },
+    {
+      "path": "scripts/demo-finance.mjs",
+      "sha256": "584f3564d6bbf8598988af3b029c04b6cb3dacea09131e026874f49faaad8b6c"
+    },
+    {
+      "path": "scripts/demo-ux.mjs",
+      "sha256": "9115567609532f45ba38cfcc52ba5756a0691803a36bcba8dfb41ef12a3cbdee"
+    },
+    {
+      "path": "scripts/online-test-server.mjs",
+      "sha256": "18c74d5432265c1372c00c162e9f93f63bd0085c663455916f422fcd540b865d"
+    },
+    {
+      "path": "scripts/restore.mjs",
+      "sha256": "9dcbd53f2ff76d81ee2549c04094da0e7320ab5820e4168a596b10f6ebd0d584"
+    },
+    {
+      "path": "scripts/start-online-preview.mjs",
+      "sha256": "db15cc136e0616e35cc56c8d7f402d3f3fd4dd654de9b7716f53407dbd42b732"
+    },
+    {
+      "path": "sites/docegestao/.gitignore",
+      "sha256": "f91ec83ea2babd7a823009ae685ff17393692f75005aa1367cd6d4351c80c9d2"
+    },
+    {
+      "path": "sites/docegestao/.openai/hosting.example.json",
+      "sha256": "89610cb100afd3db32d865423a69a3fe2de1da54150570ea979a63143a6d5bdd"
+    },
+    {
+      "path": "sites/docegestao/README.md",
+      "sha256": "b000217941d79e079fa9854f8fdeec7a18eda7e59c41ded9e02b380bb196a349"
+    },
+    {
+      "path": "sites/docegestao/core/analytics.js",
+      "sha256": "93e07c0aa8090637d0e4ddac7bb0fddb5ba88a48ff657567ef4bdf4ee1769f6f"
+    },
+    {
+      "path": "sites/docegestao/core/app.js",
+      "sha256": "3cc5e94d88d82e45f6eee1ffe85dd4ce6f7c4c58e7f36d52b49a0696b24f206b"
+    },
+    {
+      "path": "sites/docegestao/core/config.js",
+      "sha256": "b788836589fd2a281aa0e9276a29186336c21338dba1b6eac4327dd41022d0fe"
+    },
+    {
+      "path": "sites/docegestao/core/db.js",
+      "sha256": "89d718cc4a8cef90301bfaa642791a77df5e7f91b86747f48af7c10ebb0befaa"
+    },
+    {
+      "path": "sites/docegestao/core/domain.js",
+      "sha256": "ae1e940a375e8912093bff9501de500b988fd67554140db80b5ebb49437c3cd9"
+    },
+    {
+      "path": "sites/docegestao/core/drafts.js",
+      "sha256": "bcf84c8d41997c38278d0b1717d2f4d3e2bb670f31bd3cf6a5808b40b93d2092"
+    },
+    {
+      "path": "sites/docegestao/core/energy-profiles.js",
+      "sha256": "fb8f283399dd722ea921c4d9f4b645f602da8b9c7639eecb5cc76f7dda61e6e1"
+    },
+    {
+      "path": "sites/docegestao/core/finance-plan.js",
+      "sha256": "ecfd81017193da59081ca5ed12c5eab1c921db2888cb993ed079267ffd4df000"
+    },
+    {
+      "path": "sites/docegestao/core/finance.js",
+      "sha256": "f826e86dcd28ba6509493fde3d6ff22670461b6095bbea636d67df5de84d68a2"
+    },
+    {
+      "path": "sites/docegestao/core/guided.js",
+      "sha256": "cd2a6d3576a527cdd3465098ab8dd690989de9a58ac55ca75e9f3577122736b8"
+    },
+    {
+      "path": "sites/docegestao/core/intelligence.js",
+      "sha256": "a1c55c377d9eac817b3dc50e9a12d251d75ac3edb4fb2a72dad28c6bdcb2d221"
+    },
+    {
+      "path": "sites/docegestao/core/kitchen.js",
+      "sha256": "a6cdf3bedc301768330f6cee8c5773c018b9095c21de71b1fae4b5a6bd4b5581"
+    },
+    {
+      "path": "sites/docegestao/core/operations.js",
+      "sha256": "fc608c830242e7a2274e50ac7524f90b69c971a1da944f4627b788ca85428771"
+    },
+    {
+      "path": "sites/docegestao/core/preferences.js",
+      "sha256": "8b088b6418210a43658d90d70a8b41957f62379a88db8a2f7a96a8d6e278599e"
+    },
+    {
+      "path": "sites/docegestao/core/preparation.js",
+      "sha256": "7d5bcbf204301bcdecc14623baf00ac9d7a2159c6824457f13d076f5b0a91dbe"
+    },
+    {
+      "path": "sites/docegestao/core/references.js",
+      "sha256": "e274718297fd30edddfe8789c5043406552b5cd47f29fddfe5e60c02673a96ae"
+    },
+    {
+      "path": "sites/docegestao/core/security.js",
+      "sha256": "fde356b299dd3a421eeda2073636fcaa5aaa32b4155b29930097283a8b25e160"
+    },
+    {
+      "path": "sites/docegestao/core/sheet-import.js",
+      "sha256": "192c025c2102001e676aeb10b381ef8c54f3caa8717a8fcb05eeb7f147ba440b"
+    },
+    {
+      "path": "sites/docegestao/core/simple-finance.js",
+      "sha256": "74bf1bc6f5d3ada4e12a25a699f37fcec81aab20c0330f7fd678c931bf9e5e49"
+    },
+    {
+      "path": "sites/docegestao/drizzle/0000_cloud_state.sql",
+      "sha256": "2cc507242beffb344c36e37e3843b4510abbb0ac74a62b93fb40430eb467851c"
+    },
+    {
+      "path": "sites/docegestao/drizzle/meta/_journal.json",
+      "sha256": "ef075d98e2e4edb707b692313d82970f75603136573e99e27406c3e3234a9f31"
+    },
+    {
+      "path": "sites/docegestao/package-lock.json",
+      "sha256": "4b25e2590ac7c06720af3a242478420f45d4f73f7c7f173142a4eb77df16ecd6"
+    },
+    {
+      "path": "sites/docegestao/package.json",
+      "sha256": "14515214784acb1552af21d6c6a5bd48673fe3af827d3683a2bd511559492979"
+    },
+    {
+      "path": "sites/docegestao/scripts/build.mjs",
+      "sha256": "939807142c596edc99a25acc15883a1a02ba53cf77890fa1fed5199fa61eba63"
+    },
+    {
+      "path": "sites/docegestao/scripts/preview.mjs",
+      "sha256": "e1a99d1975d91d2d7c9ebaa63b3c78bcc3b097e487994739cafaf17d0af7b5c3"
+    },
+    {
+      "path": "sites/docegestao/scripts/sync-source.mjs",
+      "sha256": "dc68fdb06757df04b4259a18a11a9fcbf242ec8926b27e296da8fb16e6133dd3"
+    },
+    {
+      "path": "sites/docegestao/test/cloud.test.mjs",
+      "sha256": "57eefe9aaacdd141a7486f7eae1c57b01457119f476ae9b4ade80990ef20f46e"
+    },
+    {
+      "path": "sites/docegestao/web/analytics.js",
+      "sha256": "47db2a1d26e8b248e6caec45cb79d978c56150370110f47e5d0460bfaff6c0f6"
+    },
+    {
+      "path": "sites/docegestao/web/app.js",
+      "sha256": "950a480e9a9cb7fa4a773a8577e0535a35f67d770aa2e61f0420dcca3cb1e7f0"
+    },
+    {
+      "path": "sites/docegestao/web/assistant.js",
+      "sha256": "716dca853844f5010c83d717b0d8d669724abef854136bc673ecdb972ae98e6b"
+    },
+    {
+      "path": "sites/docegestao/web/brand.svg",
+      "sha256": "2195c001d2673af9dcf3f037cec94f3c0f9860bfbe3b336ff0fae51679517cb3"
+    },
+    {
+      "path": "sites/docegestao/web/contacts.js",
+      "sha256": "a6a66c548d8a341b94b204b02dc39d712d5132a9d65c14d1010abb478be5d3b5"
+    },
+    {
+      "path": "sites/docegestao/web/customer-summary.css",
+      "sha256": "b4f7e328aa49c01d3346f862bb88206b2e9b87b4b7a199ea168bc13a8ff04467"
+    },
+    {
+      "path": "sites/docegestao/web/customer-summary.html",
+      "sha256": "4d51371f1d06e8a8079eee2b68b8fb46b00c28301cf8608c4573a706ad127d56"
+    },
+    {
+      "path": "sites/docegestao/web/customer-summary.js",
+      "sha256": "9546fe69a914d30fa9437da7bf116d53fb278bdedcf7ec6476d47a70b05b8ff3"
+    },
+    {
+      "path": "sites/docegestao/web/detail-model.js",
+      "sha256": "e6aefe8814c2fa266ebe2e2d9c9110702d826b0cf8ad41b541734e01fd0ba838"
+    },
+    {
+      "path": "sites/docegestao/web/details.css",
+      "sha256": "975182ae49917acc942aca51bf9fbee811544251d9098918846d91b72a4e472a"
+    },
+    {
+      "path": "sites/docegestao/web/details.js",
+      "sha256": "ceb8eb133bc3d1d29913d18394c1b3b09236cd85c36046865fcb18c9dd0bec67"
+    },
+    {
+      "path": "sites/docegestao/web/draft-model.js",
+      "sha256": "7b21bf27ee490bf37895900d3133a53f47713a2166076a4e86d0ae61fab6a9cb"
+    },
+    {
+      "path": "sites/docegestao/web/experience.js",
+      "sha256": "5d0c25ae3d60166c1defa11e95e8aa06262aeac2b2ced0d3810f1653aac59197"
+    },
+    {
+      "path": "sites/docegestao/web/field-engine.js",
+      "sha256": "61afd3b448fc4f34581efe923103b0b37c149976d78bbc16efb23e006db8bf66"
+    },
+    {
+      "path": "sites/docegestao/web/finance-planning.js",
+      "sha256": "37cfdc0250ce0cc6c7508618871d77704da8c754e9ba15f0f58595fdde6b5a36"
+    },
+    {
+      "path": "sites/docegestao/web/finance-visual.js",
+      "sha256": "d1a9c8172821155967744a48a220c6daed7f0189e702bc26af12611773a1e542"
+    },
+    {
+      "path": "sites/docegestao/web/finance.css",
+      "sha256": "40a5b0e39e26da5f137d84fa8bcc154364202ec8605e376e36d8f61082d740db"
+    },
+    {
+      "path": "sites/docegestao/web/finance.js",
+      "sha256": "2fda3d482790c1a0f0057d3870ff14eba8610c1516368127d20c391c4ca0dd85"
+    },
+    {
+      "path": "sites/docegestao/web/flows.js",
+      "sha256": "127b32ed46669bca772185c993852c05c261bb4b292f2bc36724fa3481980d1a"
+    },
+    {
+      "path": "sites/docegestao/web/fonts.css",
+      "sha256": "fd4cd5d60daa1b50b24e3bd81fb3d257d8ab2b4058d04a8466a3fe388b1e5650"
+    },
+    {
+      "path": "sites/docegestao/web/guided.js",
+      "sha256": "89e340da5a0d45bddf408fdf9e9aa33f7e87cac809f63d688074bbaf1ec5915a"
+    },
+    {
+      "path": "sites/docegestao/web/icons.js",
+      "sha256": "f3f91fc9f0f64cf64a98484966b37d6740b36059942214c824802b81d87451bf"
+    },
+    {
+      "path": "sites/docegestao/web/index.html",
+      "sha256": "d18b03da9bd9ad454f44e929cae97c5cf7ebc2bade50582052e9d344108569bc"
+    },
+    {
+      "path": "sites/docegestao/web/insights.css",
+      "sha256": "2f6bacae5175909af2e3c99f964230d6dc7789e72de8841d59f7f20c38a2b4ac"
+    },
+    {
+      "path": "sites/docegestao/web/kitchen.js",
+      "sha256": "01af7e3d13c38cc46439a55cbcdbfb601880c7fab5c6b9ef0d65cc69b4da9423"
+    },
+    {
+      "path": "sites/docegestao/web/mapa-estrategico.html",
+      "sha256": "a16cdb6a6700c555be277e7893b6b24464f03217f614f1ad4c0bfcf63ce3dd4b"
+    },
+    {
+      "path": "sites/docegestao/web/mapa.css",
+      "sha256": "8c6d3f489b8981fe5c85ef9f61ec284ab6988881ca64fc6023ecefa612d7462c"
+    },
+    {
+      "path": "sites/docegestao/web/number-inputs.js",
+      "sha256": "0100bd7a27b09ca3437d990adb1bef365918a2cf771640f65e636c5cf37f08e6"
+    },
+    {
+      "path": "sites/docegestao/web/onboarding.js",
+      "sha256": "fc811dadc3282e3299cf9f500e8a945980a4093a75c81e4302616de5c90dfc0a"
+    },
+    {
+      "path": "sites/docegestao/web/preparation.js",
+      "sha256": "c4952cf5d6ba655d7037e9f2f4b647e7f1886268927b809501d341bda84f24dd"
+    },
+    {
+      "path": "sites/docegestao/web/refresh.css",
+      "sha256": "02b154bc372524986382d6447ab2cbf1828da1b9d1a39c757dfa12296b64fb67"
+    },
+    {
+      "path": "sites/docegestao/web/routes.js",
+      "sha256": "5a541138a8bcccf39d6df1f6fa6d22c03288698fbb5a0715a9944dca67aa5be2"
+    },
+    {
+      "path": "sites/docegestao/web/runtime.js",
+      "sha256": "ceb86bd6da6ff8292e21f6c7d2b8c404ba07414884757f31e833873539da45dc"
+    },
+    {
+      "path": "sites/docegestao/web/sheet-import.js",
+      "sha256": "2bc2f17110d17b9a5e4ec95d1e20853fb24bd1125518f4755c46b0ff2594da54"
+    },
+    {
+      "path": "sites/docegestao/web/simple-finance.js",
+      "sha256": "e2be64864e2e95933a74ac4f69a994286c86ea26eed468894a1779fbfbbfcfe7"
+    },
+    {
+      "path": "sites/docegestao/web/style.css",
+      "sha256": "5de9f47dfd680d8eb84b6c0a5cb50c664c46cb4349b5f3daf4198de4e7498b79"
+    },
+    {
+      "path": "sites/docegestao/web/ui-model.js",
+      "sha256": "4f6b42bb5f743a78d8def216f5d0f257e030d7b7fab4e557cd1aab66f3defd1f"
+    },
+    {
+      "path": "sites/docegestao/worker/admission.js",
+      "sha256": "8a1841c404399102b8f95e5dcb780128fd0aeff1f7ca26431f58eb42daf4d1f9"
+    },
+    {
+      "path": "sites/docegestao/worker/customer.js",
+      "sha256": "51722fec9e31496d82a80a44a71b1023bd2a41d3e14a02df158e8080f14e6161"
+    },
+    {
+      "path": "sites/docegestao/worker/db.js",
+      "sha256": "405027add25e44fe449c1a13941e2e9652c4ebad849ee3b6562038f185db1f90"
+    },
+    {
+      "path": "sites/docegestao/worker/express.js",
+      "sha256": "09d72effe077792da32274ac65ba3194001f877fcca9c35f4e0aefebabc5b895"
+    },
+    {
+      "path": "sites/docegestao/worker/fs.js",
+      "sha256": "0ab7898829756d000b701284a6b259f5e6da77047903f92eb2d74a0aaec2b78b"
+    },
+    {
+      "path": "sites/docegestao/worker/index.js",
+      "sha256": "c9eb9f65f6a8a602adc02e634c7b6c85d936576d8ee6c330fdee48480d683385"
+    },
+    {
+      "path": "sites/docegestao/worker/seed.json",
+      "sha256": "652b367a3476c1e319b69f388bdb803961e290646a8899ba904502e1b156b827"
+    },
+    {
+      "path": "sites/docegestao/worker/unavailable.js",
+      "sha256": "65f7a12ae2ed37a93bbc71ffbd2024377ce73b6dbe7b5597b8f0e646d1fa645f"
+    },
+    {
+      "path": "src/analytics.js",
+      "sha256": "93e07c0aa8090637d0e4ddac7bb0fddb5ba88a48ff657567ef4bdf4ee1769f6f"
+    },
+    {
+      "path": "src/app.js",
+      "sha256": "3559847ccacc84a83c3a19cfda659bc4cfd2eb499b5d83cf7d6fdd9230493bb1"
+    },
+    {
+      "path": "src/avatar.js",
+      "sha256": "b4057bda69973ad79ea4b3692a6b3b102d870d230e9985f072fa3e7fb8720cd7"
+    },
+    {
+      "path": "src/config.js",
+      "sha256": "b788836589fd2a281aa0e9276a29186336c21338dba1b6eac4327dd41022d0fe"
+    },
+    {
+      "path": "src/db.js",
+      "sha256": "89d718cc4a8cef90301bfaa642791a77df5e7f91b86747f48af7c10ebb0befaa"
+    },
+    {
+      "path": "src/domain.js",
+      "sha256": "ae1e940a375e8912093bff9501de500b988fd67554140db80b5ebb49437c3cd9"
+    },
+    {
+      "path": "src/drafts.js",
+      "sha256": "bcf84c8d41997c38278d0b1717d2f4d3e2bb670f31bd3cf6a5808b40b93d2092"
+    },
+    {
+      "path": "src/energy-profiles.js",
+      "sha256": "fb8f283399dd722ea921c4d9f4b645f602da8b9c7639eecb5cc76f7dda61e6e1"
+    },
+    {
+      "path": "src/finance-plan.js",
+      "sha256": "ecfd81017193da59081ca5ed12c5eab1c921db2888cb993ed079267ffd4df000"
+    },
+    {
+      "path": "src/finance.js",
+      "sha256": "f826e86dcd28ba6509493fde3d6ff22670461b6095bbea636d67df5de84d68a2"
+    },
+    {
+      "path": "src/guided.js",
+      "sha256": "cd2a6d3576a527cdd3465098ab8dd690989de9a58ac55ca75e9f3577122736b8"
+    },
+    {
+      "path": "src/integrations.js",
+      "sha256": "c174c8549a6fac0420d291163954a3fce60cb62c5f02c81f8d980993ab62d0c0"
+    },
+    {
+      "path": "src/intelligence.js",
+      "sha256": "a1c55c377d9eac817b3dc50e9a12d251d75ac3edb4fb2a72dad28c6bdcb2d221"
+    },
+    {
+      "path": "src/kitchen.js",
+      "sha256": "a6cdf3bedc301768330f6cee8c5773c018b9095c21de71b1fae4b5a6bd4b5581"
+    },
+    {
+      "path": "src/local-secrets.js",
+      "sha256": "9aee186e3ca1117cf61050e4e23c066148d8eeadad1970fbbdd5b47622f197c8"
+    },
+    {
+      "path": "src/ocr-worker.js",
+      "sha256": "bbb3488b12cc75347e0e562cc4d1fb38305eb84069172164696379bc2e74521b"
+    },
+    {
+      "path": "src/ocr.js",
+      "sha256": "eebd7be5752fa9f89c1afd86719cd622f5b86d2916083d2b953038685ceed8f5"
+    },
+    {
+      "path": "src/online-preview.js",
+      "sha256": "8e9d6dccb9f7b98c6df1f42fb4db4a11c20689e779c49a21568559dee21e519c"
+    },
+    {
+      "path": "src/operations.js",
+      "sha256": "11d2fe578d4cc2d20ba099f301b77a52c9ca84c7f7e28afc20989b44827a8024"
+    },
+    {
+      "path": "src/preferences.js",
+      "sha256": "8b088b6418210a43658d90d70a8b41957f62379a88db8a2f7a96a8d6e278599e"
+    },
+    {
+      "path": "src/preparation.js",
+      "sha256": "7d5bcbf204301bcdecc14623baf00ac9d7a2159c6824457f13d076f5b0a91dbe"
+    },
+    {
+      "path": "src/recipe-composition.js",
+      "sha256": "196092742b179dfc84ade8531b7af1a68e40a14ccac4ee1f93ad36bfda601342"
+    },
+    {
+      "path": "src/recipe-links.js",
+      "sha256": "bb2eabd4385daf6e7effcebc0f4647709c56282ff854df10d6c2a5764e90d45f"
+    },
+    {
+      "path": "src/references.js",
+      "sha256": "e274718297fd30edddfe8789c5043406552b5cd47f29fddfe5e60c02673a96ae"
+    },
+    {
+      "path": "src/security.js",
+      "sha256": "fde356b299dd3a421eeda2073636fcaa5aaa32b4155b29930097283a8b25e160"
+    },
+    {
+      "path": "src/server.js",
+      "sha256": "684857ff026850ead09fd5d00e08655a5d8c40571cc41f4256e51226ee73afda"
+    },
+    {
+      "path": "src/sheet-import.js",
+      "sha256": "192c025c2102001e676aeb10b381ef8c54f3caa8717a8fcb05eeb7f147ba440b"
+    },
+    {
+      "path": "src/simple-finance.js",
+      "sha256": "74bf1bc6f5d3ada4e12a25a699f37fcec81aab20c0330f7fd678c931bf9e5e49"
+    },
+    {
+      "path": "test/adaptive.test.js",
+      "sha256": "161f504593c391b03ac79d79b5a9707ede85b06582b1278a445c00bcf76bf92f"
+    },
+    {
+      "path": "test/analytics-persona.test.js",
+      "sha256": "318435ab0cdccfe5cbe1d84e69252e0bf499ec0adad73db5762c52057f8e7ae2"
+    },
+    {
+      "path": "test/application.test.js",
+      "sha256": "f39cf21bb965ba60e35de030d876fa525b5651a248a68f4e2c1f053ab36e7572"
+    },
+    {
+      "path": "test/backup.test.js",
+      "sha256": "6fb28410e84c79ac5e05599928135b9f6f15d9d90bdb66472dd3f563eb7631e0"
+    },
+    {
+      "path": "test/finance-planning-api.test.js",
+      "sha256": "ae5a4ec6c753731b60630bad283cf7f8a6ad8930c6f27ee5221af28a1e4fceec"
+    },
+    {
+      "path": "test/finance-planning.test.js",
+      "sha256": "d3fda25e18ba3f6fdce50c5b752c39d8b6a68edc768564b51edad5b688b9db8a"
+    },
+    {
+      "path": "test/finance-visual.test.js",
+      "sha256": "44639e3e94cc1bcab924096f232723c8149df3090724a2e3ec8320006682faf3"
+    },
+    {
+      "path": "test/finance.test.js",
+      "sha256": "893b905690080712ac051a4528cb810ec1e790fb35fb354f4f7c50fd94b393fe"
+    },
+    {
+      "path": "test/financial-references.test.js",
+      "sha256": "f800ace69016768a0e8dfc820a969af9c9b3547209e026f28de12909f3924303"
+    },
+    {
+      "path": "test/local-secrets.test.js",
+      "sha256": "3cf7aa3572381cf25017811c2fb7e87bfff10013994e0532a751653bfd3047ba"
+    },
+    {
+      "path": "test/navigation.test.js",
+      "sha256": "042d604dd6f61418bfb9ffb80ea7a3dad38efb556ca4480ef447ffd8ebf66e37"
+    },
+    {
+      "path": "test/number-inputs.test.js",
+      "sha256": "66e02c1cce91422def67e2dc8df6d7aa4edfa135a6dd97e449f6d762de943d6c"
+    },
+    {
+      "path": "test/ocr.test.js",
+      "sha256": "4a267072678d712c9530a6cb2c588c2a39c5e51917170e0dcc67ff5721ab6dd2"
+    },
+    {
+      "path": "test/onboarding.test.js",
+      "sha256": "e14c68168484afbf1ab12a826cd02a90bc00c2db743bd340918c140cc3e46215"
+    },
+    {
+      "path": "test/online-test.test.js",
+      "sha256": "9a40be056cd5edb453891acc92d15695f057d4baa4da81364787ec07fd75c2f1"
+    },
+    {
+      "path": "test/preparation.test.js",
+      "sha256": "26d07d35db801165a26348197050a369c9de29e0a9fc0a965bf7c851e66421e7"
+    },
+    {
+      "path": "test/recipe-composition.test.js",
+      "sha256": "ce577e875aab868b1f2798ae6da93def09e7c06c55174fd4da58d12125240b05"
+    },
+    {
+      "path": "test/recipe-links.test.js",
+      "sha256": "914eb7b8d5317b950dbc0b55f18a84b692346e1f059ce619ed9c42d1af9a74e9"
+    },
+    {
+      "path": "test/runtime.test.js",
+      "sha256": "51a8b55528d33b6d9b435f572f593803525de353ee08ea87c0aea3fbdb47ed30"
+    },
+    {
+      "path": "test/simple-finance.test.js",
+      "sha256": "4991ab679714f8cc061f0440825bf6a0ed4eda1302b297c0b1d3c5ba528dd8ca"
+    },
+    {
+      "path": "test/stock-average.test.js",
+      "sha256": "0ccc2102334d9cea0c0520b7960bbeeef31b96a8dfaf72b68fb1361d36469c51"
+    },
+    {
+      "path": "test/ui-model.test.js",
+      "sha256": "a5e67b35150246d07cce41b973f995fec5d53e8e8a59a5e3a2c570c5d73b4fbe"
+    },
+    {
+      "path": "web/analytics.js",
+      "sha256": "47db2a1d26e8b248e6caec45cb79d978c56150370110f47e5d0460bfaff6c0f6"
+    },
+    {
+      "path": "web/app.js",
+      "sha256": "7c4cd0f5f5f27a9c8ab51ede7b9893ec2ae3599a9ce944d7e54aff79c9780a9a"
+    },
+    {
+      "path": "web/assistant.js",
+      "sha256": "716dca853844f5010c83d717b0d8d669724abef854136bc673ecdb972ae98e6b"
+    },
+    {
+      "path": "web/brand.svg",
+      "sha256": "2195c001d2673af9dcf3f037cec94f3c0f9860bfbe3b336ff0fae51679517cb3"
+    },
+    {
+      "path": "web/contacts.js",
+      "sha256": "a6a66c548d8a341b94b204b02dc39d712d5132a9d65c14d1010abb478be5d3b5"
+    },
+    {
+      "path": "web/customer-summary.css",
+      "sha256": "b4f7e328aa49c01d3346f862bb88206b2e9b87b4b7a199ea168bc13a8ff04467"
+    },
+    {
+      "path": "web/customer-summary.html",
+      "sha256": "4d51371f1d06e8a8079eee2b68b8fb46b00c28301cf8608c4573a706ad127d56"
+    },
+    {
+      "path": "web/customer-summary.js",
+      "sha256": "9546fe69a914d30fa9437da7bf116d53fb278bdedcf7ec6476d47a70b05b8ff3"
+    },
+    {
+      "path": "web/detail-model.js",
+      "sha256": "e6aefe8814c2fa266ebe2e2d9c9110702d826b0cf8ad41b541734e01fd0ba838"
+    },
+    {
+      "path": "web/details.css",
+      "sha256": "975182ae49917acc942aca51bf9fbee811544251d9098918846d91b72a4e472a"
+    },
+    {
+      "path": "web/details.js",
+      "sha256": "ceb8eb133bc3d1d29913d18394c1b3b09236cd85c36046865fcb18c9dd0bec67"
+    },
+    {
+      "path": "web/draft-model.js",
+      "sha256": "7b21bf27ee490bf37895900d3133a53f47713a2166076a4e86d0ae61fab6a9cb"
+    },
+    {
+      "path": "web/experience.js",
+      "sha256": "4dab860c2830f854cc89f965c1a72fa550ed4c87153687c8420803a656265fcc"
+    },
+    {
+      "path": "web/field-engine.js",
+      "sha256": "61afd3b448fc4f34581efe923103b0b37c149976d78bbc16efb23e006db8bf66"
+    },
+    {
+      "path": "web/finance-planning.js",
+      "sha256": "37cfdc0250ce0cc6c7508618871d77704da8c754e9ba15f0f58595fdde6b5a36"
+    },
+    {
+      "path": "web/finance-visual.js",
+      "sha256": "d1a9c8172821155967744a48a220c6daed7f0189e702bc26af12611773a1e542"
+    },
+    {
+      "path": "web/finance.css",
+      "sha256": "40a5b0e39e26da5f137d84fa8bcc154364202ec8605e376e36d8f61082d740db"
+    },
+    {
+      "path": "web/finance.js",
+      "sha256": "2fda3d482790c1a0f0057d3870ff14eba8610c1516368127d20c391c4ca0dd85"
+    },
+    {
+      "path": "web/flows.js",
+      "sha256": "127b32ed46669bca772185c993852c05c261bb4b292f2bc36724fa3481980d1a"
+    },
+    {
+      "path": "web/fonts.css",
+      "sha256": "fd4cd5d60daa1b50b24e3bd81fb3d257d8ab2b4058d04a8466a3fe388b1e5650"
+    },
+    {
+      "path": "web/guided.js",
+      "sha256": "89e340da5a0d45bddf408fdf9e9aa33f7e87cac809f63d688074bbaf1ec5915a"
+    },
+    {
+      "path": "web/icons.js",
+      "sha256": "f3f91fc9f0f64cf64a98484966b37d6740b36059942214c824802b81d87451bf"
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "02ee7a4e0021b8a784d999c7f9b14cca920f48e267abb132c67699d04bb8c8df"
+    },
+    {
+      "path": "web/insights.css",
+      "sha256": "2f6bacae5175909af2e3c99f964230d6dc7789e72de8841d59f7f20c38a2b4ac"
+    },
+    {
+      "path": "web/kitchen.js",
+      "sha256": "01af7e3d13c38cc46439a55cbcdbfb601880c7fab5c6b9ef0d65cc69b4da9423"
+    },
+    {
+      "path": "web/mapa-estrategico.html",
+      "sha256": "a16cdb6a6700c555be277e7893b6b24464f03217f614f1ad4c0bfcf63ce3dd4b"
+    },
+    {
+      "path": "web/mapa.css",
+      "sha256": "8c6d3f489b8981fe5c85ef9f61ec284ab6988881ca64fc6023ecefa612d7462c"
+    },
+    {
+      "path": "web/number-inputs.js",
+      "sha256": "0100bd7a27b09ca3437d990adb1bef365918a2cf771640f65e636c5cf37f08e6"
+    },
+    {
+      "path": "web/onboarding.js",
+      "sha256": "fc811dadc3282e3299cf9f500e8a945980a4093a75c81e4302616de5c90dfc0a"
+    },
+    {
+      "path": "web/preparation.js",
+      "sha256": "c4952cf5d6ba655d7037e9f2f4b647e7f1886268927b809501d341bda84f24dd"
+    },
+    {
+      "path": "web/refresh.css",
+      "sha256": "02b154bc372524986382d6447ab2cbf1828da1b9d1a39c757dfa12296b64fb67"
+    },
+    {
+      "path": "web/routes.js",
+      "sha256": "5a541138a8bcccf39d6df1f6fa6d22c03288698fbb5a0715a9944dca67aa5be2"
+    },
+    {
+      "path": "web/runtime.js",
+      "sha256": "ceb86bd6da6ff8292e21f6c7d2b8c404ba07414884757f31e833873539da45dc"
+    },
+    {
+      "path": "web/sheet-import.js",
+      "sha256": "2bc2f17110d17b9a5e4ec95d1e20853fb24bd1125518f4755c46b0ff2594da54"
+    },
+    {
+      "path": "web/simple-finance.js",
+      "sha256": "e2be64864e2e95933a74ac4f69a994286c86ea26eed468894a1779fbfbbfcfe7"
+    },
+    {
+      "path": "web/style.css",
+      "sha256": "5de9f47dfd680d8eb84b6c0a5cb50c664c46cb4349b5f3daf4198de4e7498b79"
+    },
+    {
+      "path": "web/ui-model.js",
+      "sha256": "4f6b42bb5f743a78d8def216f5d0f257e030d7b7fab4e557cd1aab66f3defd1f"
+    }
+  ]
+}

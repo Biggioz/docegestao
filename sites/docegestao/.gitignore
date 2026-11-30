@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+.sites-local/
+*.log
+*.tar.gz
+/worker/generated.js
+/.openai/hosting.json
