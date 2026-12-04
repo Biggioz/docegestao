@@ -21,3 +21,14 @@ evidência local sem nomes/contatos/valores comerciais. Não publique banco,
 segredos, logs privados ou identificadores de clientes. Documente o que foi
 verificado, os limites e os fatos ainda pendentes. Nenhum movimento monetário real,
 mudança comercial irreversível, contratação ou lançamento público sem autorização.
+
+## Usabilidade e qualidade contínua
+
+Para mudanças de interface e jornadas, aplicar [UX-TEST-001](docs/UX-TEST-001.md),
+complementar a DIR-UX-QUALITY-001, DIR-AG-GOV-001 e GOV-SYNC-001. Consultar
+os documentos oficiais atuais, reaproveitar componentes, revisar o fluxo por
+necessidade real, testar regressão, mobile, teclado e recuperação de erros.
+Personas sintéticas geram hipóteses; resultados de usuários reais exigem observação.
+Preservar as regras financeiras acima. Registrar evidência e limitações;
+não declarar testes ou publicação sem verificação. Não introduzir React/Tailwind
+apenas para adotar padrões de uma biblioteca visual.
