@@ -34,3 +34,54 @@ AG-01 coordena; AG-02 lidera UX; AG-03 verifica referências; AG-04 verifica est
 - https://www.looppanel.com/blog/how-to-use-chatgpt-for-usability-test — metodologia, sem contratação.
 - https://github.com/openai/apps-sdk-ui — padrões de interface. A stack 0.15.0 não usa React; adaptar padrões aos componentes HTML/CSS/JS, não instalar dependência nem migrar por padrão.
 - Preservar DEC-025 e DEC-027..031, REC-MULTI-001, invariantes financeiros, histórico, isolamento, segurança e limites de publicação. Dados comerciais reais não são massa de teste. Não liberar produção por documentação.
+
+## DIR-UX-INTERACT-001 — critérios transversais (05/12/2026)
+
+Aprovada pelo responsável e registrada nos cinco documentos oficiais. A inteligência
+na escolha dos controles é um critério de desenvolvimento, não uma nova inteligência
+comercial ou mudança automática e imprevisível da interface.
+
+Antes de alterar a tela, mapear tarefa, campo/indicador, origem e estado, ação, controle
+existente, alternativa, justificativa (frequência, opções, precisão, risco), destino,
+consequência, estado vazio/erro/pendência, retorno, permissão e teste. Reusar o componente
+existente quando adequado. Primeira visão: decisão e ação principal; segunda: composição,
+origem e histórico; terceira: correção/configuração. Não ocultar custo parcial, descontos
+aplicados, riscos ou consequências. Preservar contraste e identidade visual.
+
+| Controle | Critério de escolha |
+| --- | --- |
+| Campo com rótulo persistente | Entrada exata de moeda, quantidade, texto, data; unidade e validação explícitas |
+| +/− com entrada numérica | Contagem discreta e frequente; limites e digitação alternativa |
+| Slider + valor editável | Explorar margem, desconto ou volume; sem arraste obrigatório nem perda de precisão |
+| Rádio/segmentação | Uma escolha entre poucas opções claras; não presumir decisão material |
+| Checkbox | Escolhas múltiplas ou confirmação explícita, com rótulo |
+| Busca/seleção | Catálogos extensos, reutilização de cadastro e criação contextual |
+| Switch | Preferência binária imediata e reversível, não transação |
+| Link/card com seta e rótulo | Consultar composição ou origem sem alterar dados |
+| Acordeão/menu textual | Informações e ações secundárias, descoberta fácil |
+| Botão com verbo explícito | Salvar, confirmar, receber, produzir; feedback verdadeiro |
+| Remover/arquivar/excluir | Distinguir escopo e consequência, revisar/confirmar ou desfazer conforme domínio |
+
+Cenários adicionais (critérios aprovados, testes ainda não executados):
+- UX-10: pessoa reconhece quais valores são editáveis e quais são calculados; abre custo,
+  margem, estoque ou venda pelo próprio indicador; volta com contexto e sem mutação.
+- UX-11: alterna entre toque, teclado, digitação exata e controles incrementais; não há
+  dependência exclusiva de arraste, cor, hover, placeholder ou tooltip.
+- UX-12: simulação de desconto, taxas e volume fica recolhida até uso; efeitos ativos,
+  custos desconhecidos, alertas materiais e ação principal continuam visíveis.
+- UX-13: composição de custo mostra grupos variáveis e fixos rateados apenas quando
+  válidos; itens conhecidos em ordem decrescente, R$ e percentual da base identificada;
+  desconhecidos separados; valores reconciliados com o motor, sem dupla contagem.
+- UX-14: editar, remover vínculo, arquivar, cancelar ou excluir não confundem efeitos;
+  revisão/confirmacão e recuperação são testadas conforme risco; salvar não duplica.
+- UX-15: iniciante identifica o controle e prevê o efeito sem tutorial obrigatório;
+  validar com pessoas reais consentidas e medir resultados, não presumir aprovação.
+
+WCAG 2.2 AA como referência; 44px é alvo interno quando viável, não requisito AA
+universal. Fontes: https://www.nngroup.com/articles/ten-usability-heuristics/ ;
+https://www.nngroup.com/articles/progressive-disclosure/ ;
+https://www.nngroup.com/articles/icon-usability/ ;
+https://design-system.service.gov.uk/components/ ;
+https://www.carbondesignsystem.com/building-blocks/core/components/slider/guidelines ;
+https://www.w3.org/TR/WCAG22/ ;
+https://developers.openai.com/plugins/concepts/ui-guidelines .
