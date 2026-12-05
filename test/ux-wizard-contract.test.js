@@ -42,3 +42,49 @@ test('UX-07: production and receipt do not promise a saved draft when closing', 
     assert.match(cancel, /if \(form && !draftKinds\.includes\(form\.dataset\.form\)\) \{\s*if \(!confirmUnsavedWizardClose\(form\)\) ev\.preventDefault\(\);\s*return;/);
   }
 });
+
+test('UX-06: order can start before any customer is registered; archived-only catalog blocks only new orders', async () => {
+  for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+    const { orderFlow } = await import(prefix + 'flows.js');
+    const product = { id: 'p1', name: 'Brownie', price: 1000 };
+    const customer = { id: 'c1', name: 'Cliente fictício' };
+    const order = { id: 'o1', version: 1, customerId: 'c1', items: [{ productId: 'p1', price: 1000, quantity: 1 }] };
+    const context = (products, customers) => ({
+      state: { data: { product: products, customer: customers } },
+      get: (kind, id) => kind === 'order' && id === order.id ? order : undefined,
+      button: (label, action) => '<button data-action="' + action + '">' + label + '</button>',
+      wizardForm: (kind, steps) => kind + ' ' + steps.map((s) => s.content).join(' '),
+      select: (label, name, options, value) => label + ' ' + name + ' ' + JSON.stringify(options) + ' ' + (value || ''),
+      field: (label) => label,
+      orderLine: () => 'ITEM',
+      dateInput: () => '',
+      h: (v) => String(v ?? ''),
+    });
+    const fresh = orderFlow(context([product], []));
+    assert.match(fresh.content, /Cadastrar meu primeiro cliente aqui/);
+    assert.match(fresh.content, /class="inline-create" open/);
+    assert.match(fresh.content, /Selecione ou cadastre um cliente/);
+    assert.match(fresh.content, /data-action="quick-customer"/);
+    const empty = orderFlow(context([], []));
+    assert.match(empty.content, /data-action="product"/);
+    assert.doesNotMatch(empty.content, /data-action="customer"/);
+    const archived = { ...product, catalogStatus: 'archived' };
+    assert.match(orderFlow(context([archived], [customer])).content, /data-action="product"/);
+    assert.match(orderFlow(context([archived], [customer]), 'o1').title, /Revisar encomenda/);
+  }
+});
+
+test('UX-02 and UX-06: ambiguous purchase classification and catalog price contracts match across frontends', () => {
+  for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+    const source = read(prefix + 'app.js');
+    assert.ok(source.includes("['', 'Escolha como usar este item']"));
+    assert.ok(source.includes("const category = ['ingredient', 'packaging', 'expense', 'personal'].includes(l.category) ? l.category : '';"));
+    assert.ok(source.includes("for (const row of form.querySelectorAll('[data-purchase-line]')) syncPurchaseCategory(row);"));
+    assert.ok(source.includes("syncPurchaseCategory(el.closest('[data-purchase-line]'));"));
+    assert.ok(source.includes("p.price == null ? 'preço a definir' : cash(p.price)"));
+    assert.ok(source.includes("price = item.price ?? get('product', productId)?.price;"));
+    assert.ok(source.includes("if (!state.data.customer.some((c) => c.id === customer.id)) state.data.customer.unshift(customer);"));
+    assert.match(source, /delete b\.dataset\.key;\s*b\.closest\('details'\)\.open = false;\s*select\.focus\(\);\s*stashDraft\(\);/);
+  }
+  assert.equal(read('../web/flows.js'), read('../sites/docegestao/web/flows.js'));
+});
