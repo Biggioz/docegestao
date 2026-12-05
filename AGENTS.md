@@ -32,3 +32,16 @@ Personas sintéticas geram hipóteses; resultados de usuários reais exigem obse
 Preservar as regras financeiras acima. Registrar evidência e limitações;
 não declarar testes ou publicação sem verificação. Não introduzir React/Tailwind
 apenas para adotar padrões de uma biblioteca visual.
+
+## DIR-UX-INTERACT-001 — interação autoexplicativa
+
+Diretriz aprovada em 05/12/2026, registrada no Blueprint e detalhada em UX-DS-001,
+UX-FORM-001, CST-PRD-001 e IMPL-PLAN-001. Aplicar a toda jornada: decisão primeiro,
+composição/origem ao consultar, configuração/correção depois. Indicadores relevantes
+com destino explícito; distinguir campos editáveis, valores calculados e comandos.
+Escolher controles por precisão, frequência, opções, risco e contexto; não por estética
+isolada. Secundários recolhidos, riscos e consequências visíveis. Nenhuma consulta ou
+simulação altera fatos. Não esconder ações críticas em ícones ambíguos. Reutilizar
+componentes e preservar acessibilidade, filtros, rascunhos e permissões. Justificar a
+escolha e executar os cenários de interação em UX-TEST-001; não criar outro motor
+financeiro nem introduzir dependências para copiar um design system.
