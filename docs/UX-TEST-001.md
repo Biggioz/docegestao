@@ -85,3 +85,7 @@ https://design-system.service.gov.uk/components/ ;
 https://www.carbondesignsystem.com/building-blocks/core/components/slider/guidelines ;
 https://www.w3.org/TR/WCAG22/ ;
 https://developers.openai.com/plugins/concepts/ui-guidelines .
+
+### Refinamento de minimalismo funcional (05/12/2026)
+
+Aprovado: as prévias compactas com quatro indicadores de precificação e composição em rosca/lista ordenada são referência visual. Orientar pelo próprio controle: contorno para entrada, seta discreta para consulta, hierarquia e verbo para ação. Não ocupar espaço com legendas repetitivas como “editável por você” ou “calculado pelo sistema”, nem ícones e textos decorativos. Preservar rótulos, nomes acessíveis, foco, contraste, consequências críticas e ressalvas financeiras junto aos valores. Ajuda sob demanda. UX-15 deve verificar reconhecimento espontâneo sem instrução adicional. Não confundir minimalismo com ocultação de informação material.
