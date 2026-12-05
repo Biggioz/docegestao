@@ -47,7 +47,7 @@ export function productFlow(c, id) {
 }
 export function orderFlow(c, id) {
   const { state, button, wizardForm, select, field, orderLine, dateInput, h } = c;
-  if (!state.data.product.some((p) => !['archived', 'trashed'].includes(p.catalogStatus)))
+  if (!id && !state.data.product.some((p) => !['archived', 'trashed'].includes(p.catalogStatus)))
     return {
       title: 'Vamos preparar sua primeira encomenda',
       context: {},
