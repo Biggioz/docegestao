@@ -1342,7 +1342,7 @@ function recipesContent() {
     .join('')}</div>`;
 }
 function wizardForm(kind, steps, label) {
-  let markup = `<form data-form="${kind}" data-wizard data-step-index="0" novalidate><div class="form-error" role="alert"></div><ol class="wizard-steps" aria-label="Etapas do formulário">${steps.map((s, i) => `<li class="${i === 0 ? 'current' : ''}" ${i === 0 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}</ol>${steps.map((s, i) => `<fieldset class="wizard-step" data-step="${i}" aria-labelledby="wizard-step-title-${i}" ${i ? 'hidden' : ''}><h3 id="wizard-step-title-${i}" tabindex="-1">${s.title}</h3><p class="muted">${s.hint || ''}</p>${s.content}</fieldset>`).join('')}<div class="wizard-footer"><span>Seus dados continuam aqui ao voltar.</span><div class="actions">${button('Voltar', 'wizard-back', '', 'ghost')}${button('Continuar ' + icon('arrow'), 'wizard-next', '', 'primary')}<button type="submit" class="primary" hidden>${label}</button></div></div></form>`;
+  let markup = `<form data-form="${kind}" data-wizard data-step-index="0" novalidate><div class="form-error" role="alert"></div><ol class="wizard-steps" aria-label="Etapas do formulário">${steps.map((s, i) => `<li class="${i === 0 ? 'current' : ''}" ${i === 0 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}</ol>${steps.map((s, i) => `<fieldset class="wizard-step" data-step="${i}" aria-labelledby="wizard-step-title-${i}" ${i ? 'hidden' : ''}><h3 id="wizard-step-title-${i}" tabindex="-1">${s.title}</h3><p class="muted">${s.hint || ''}</p>${s.content}</fieldset>`).join('')}<div class="wizard-footer"><span>${draftKinds.includes(kind) ? 'Seus dados continuam aqui ao voltar.' : 'Seus dados continuam aqui entre etapas. Se fechar, será preciso preencher novamente.'}</span><div class="actions">${button('Voltar', 'wizard-back', '', 'ghost')}${button('Continuar ' + icon('arrow'), 'wizard-next', '', 'primary')}<button type="submit" class="primary" hidden>${label}</button></div></div></form>`;
   if (kind === 'guided-recipe')
     markup = markup
       .replace('<form ', '<form class="recipe-smart-form" ')
@@ -1352,6 +1352,10 @@ function wizardForm(kind, steps, label) {
         '</div><aside class="prep-summary" aria-label="Resumo de custo"><div data-live-summary aria-live="polite"><h3>Resumo de custo</h3><p>Informe os ingredientes e o rendimento para calcular.</p></div></aside></div></form>',
       );
   return markup;
+}
+function confirmUnsavedWizardClose(form) {
+  return !form?.matches('[data-wizard]') || draftKinds.includes(form.dataset.form) ||
+    confirm('Fechar sem registrar? O preenchimento desta tela não ficará salvo.');
 }
 function wizardShow(form, index, focus = true) {
   const steps = [...form.querySelectorAll('[data-step]')],
@@ -2258,7 +2262,9 @@ document.addEventListener('click', async (ev) => {
         const form = b.closest('form'),
           step = Number(form.dataset.stepIndex);
         if (step) wizardShow(form, step - 1);
-        else {
+        else if (!draftKinds.includes(form.dataset.form)) {
+          if (confirmUnsavedWizardClose(form)) dialog.close();
+        } else {
           stashDraft();
           clearTimeout(draftTimer);
           await persistDraft(draftKey(currentFlow));
@@ -2480,12 +2486,18 @@ document.addEventListener('click', async (ev) => {
         toast('Cliente cadastrado e selecionado.');
         break;
       }
-      case 'close':
+      case 'close': {
+        const form = dialog.querySelector('form[data-wizard]');
+        if (form && !draftKinds.includes(form.dataset.form)) {
+          if (confirmUnsavedWizardClose(form)) dialog.close();
+          break;
+        }
         stashDraft();
         clearTimeout(draftTimer);
         if (currentFlow) await persistDraft(draftKey(currentFlow));
         dialog.close();
         break;
+      }
       case 'menu':
         {
           const open = $('.sidebar').classList.toggle('open');
@@ -3504,6 +3516,11 @@ document.addEventListener(
   true,
 );
 dialog.addEventListener('cancel', async (ev) => {
+  const form = dialog.querySelector('form[data-wizard]');
+  if (form && !draftKinds.includes(form.dataset.form)) {
+    if (!confirmUnsavedWizardClose(form)) ev.preventDefault();
+    return;
+  }
   if (!currentFlow || !draftKinds.includes(currentFlow.kind)) return;
   ev.preventDefault();
   stashDraft();
