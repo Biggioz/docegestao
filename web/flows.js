@@ -47,11 +47,11 @@ export function productFlow(c, id) {
 }
 export function orderFlow(c, id) {
   const { state, button, wizardForm, select, field, orderLine, dateInput, h } = c;
-  if (!state.data.customer.length || !state.data.product.length)
+  if (!state.data.product.some((p) => !['archived', 'trashed'].includes(p.catalogStatus)))
     return {
       title: 'Vamos preparar sua primeira encomenda',
       context: {},
-      content: `<div class="help-list"><p class="muted">Para recuperar contato, preço e foto sem repetir informações, cadastre o que ainda falta.</p>${!state.data.customer.length ? button(icon('users') + ' Cadastrar cliente', 'customer', '', 'primary') : ''}${!state.data.product.length ? button(icon('box') + ' Cadastrar produto', 'product', '', 'primary') : ''}</div>`,
+      content: `<div class="help-list"><p class="muted">Cadastre um produto para registrar a encomenda. Você pode informar o preço agora ou diretamente no pedido, sem precisar cadastrar uma receita.</p>${button(icon('box') + ' Cadastrar produto', 'product', '', 'primary')}</div>`,
     };
   const o = c.get('order', id) || {};
   return {
@@ -67,10 +67,10 @@ export function orderFlow(c, id) {
           content: `<div class="fields">${select(
             'Escolha o cliente',
             'customerId',
-            state.data.customer.map((c) => [c.id, `${c.name} · ${c.phone || 'sem WhatsApp'}`]),
+            [['', 'Selecione ou cadastre um cliente'], ...state.data.customer.map((c) => [c.id, `${c.name} · ${c.phone || 'sem WhatsApp'}`])],
             o.customerId,
             'required',
-          )}<details class="inline-create"><summary>Não encontrei o cliente · cadastrar aqui</summary><div class="fields">${field('Nome do novo cliente', 'quickName', '', 'text', 'maxlength="120"')}${field('WhatsApp do novo cliente · opcional', 'quickPhone', '', 'tel', 'placeholder="DDD + número"')}${button('Salvar e selecionar cliente', 'quick-customer', '', 'small')}</div></details><div id="order-lines">${(o.items || [{}]).map(orderLine).join('')}</div>${button(icon('plus') + ' Adicionar outro produto', 'add-order-line', '', 'small')}</div>`,
+          )}<details class="inline-create" ${state.data.customer.length ? '' : 'open'}><summary>${state.data.customer.length ? 'Não encontrei o cliente · cadastrar aqui' : 'Cadastrar meu primeiro cliente aqui'}</summary><div class="fields">${field('Nome do novo cliente', 'quickName', '', 'text', 'maxlength="120"')}${field('WhatsApp do novo cliente · opcional', 'quickPhone', '', 'tel', 'placeholder="DDD + número"')}${button('Salvar e selecionar cliente', 'quick-customer', '', 'small')}</div></details><div id="order-lines">${(o.items || [{}]).map(orderLine).join('')}</div>${button(icon('plus') + ' Adicionar outro produto', 'add-order-line', '', 'small')}</div>`,
         },
         {
           label: 'Prazo e valores',
