@@ -1874,13 +1874,15 @@ function productForm(id) {
   openFlow(productFlow(flowContext(), id));
 }
 function orderLine(item = {}) {
+  const productId = item.productId || state.data.product.find((p) => !['archived', 'trashed'].includes(p.catalogStatus))?.id || '',
+    price = item.price ?? get('product', productId)?.price;
   return `<div class="line-editor" data-order-line><div class="form-grid">${select(
     'Produto · preço recuperado do catálogo',
     'productId',
-    state.data.product.map((p) => [p.id, `${p.name} — ${cash(p.price)}`]),
-    item.productId,
+    state.data.product.map((p) => [p.id, `${p.name} — ${p.price == null ? 'preço a definir' : cash(p.price)}`]),
+    productId,
     'required',
-  )}${field('Quantidade', 'quantity', item.quantity || 1, 'number', 'min="1" max="10000" step="1" required')}${field('Preço confirmado por unidade (R$)', 'price', (item.price ?? get('product', item.productId || state.data.product[0]?.id)?.price) != null ? (item.price ?? get('product', item.productId || state.data.product[0]?.id)?.price) / 100 : '', 'number', 'min="0.01" step="0.01" required inputmode="decimal"')}</div>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
+  )}${field('Quantidade', 'quantity', item.quantity || 1, 'number', 'min="1" max="10000" step="1" required')}${field('Preço confirmado por unidade (R$)', 'price', price != null ? price / 100 : '', 'number', 'min="0.01" step="0.01" required inputmode="decimal"')}</div>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
 }
 function orderForm(id) {
   openFlow(orderFlow(flowContext(), id));
@@ -2471,7 +2473,7 @@ document.addEventListener('click', async (ev) => {
           'POST',
           (b.dataset.key ||= crypto.randomUUID()),
         );
-        state.data.customer.unshift(customer);
+        if (!state.data.customer.some((c) => c.id === customer.id)) state.data.customer.unshift(customer);
         const select = form.elements.customerId;
         select.innerHTML = state.data.customer
           .map(
@@ -2482,7 +2484,11 @@ document.addEventListener('click', async (ev) => {
         select.value = customer.id;
         form.elements.quickName.value = '';
         form.elements.quickPhone.value = '';
+        delete b.dataset.key;
         b.closest('details').open = false;
+        select.focus();
+        stashDraft();
+        updateWizardReview();
         toast('Cliente cadastrado e selecionado.');
         break;
       }
