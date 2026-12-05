@@ -1530,7 +1530,7 @@ function updateWizardReview() {
     }
   } catch (e) {
     review.innerHTML =
-      '<p class="notice">Confira os campos numéricos antes de continuar. Seu rascunho permanece salvo para correção.</p>';
+      '<p class="notice">Confira os campos numéricos antes de continuar. Corrija os dados nesta tela; o registro ainda não foi confirmado.</p>';
     const live = form.querySelector('[data-live-summary]');
     if (live) {
       ++kitchenPreviewSeq;
@@ -1831,6 +1831,7 @@ function syncConditionalFields(form) {
     row.querySelector('[name=referenceAmount]').closest('label').firstChild.textContent =
       `Quantidade comprada (${i?.unit || row.querySelector('[name=unit]').value})`;
   }
+  for (const row of form.querySelectorAll('[data-purchase-line]')) syncPurchaseCategory(row);
   if (form.dataset.form === 'order') {
     const visible = fieldState({ goal: 'order', mode: form.elements.mode.value }).address;
     form.querySelector('#address-field').hidden = !visible;
@@ -1953,7 +1954,14 @@ async function orderDetail(id) {
     { id },
   );
 }
+function syncPurchaseCategory(row) {
+  const isStock = ['ingredient', 'packaging'].includes(row.querySelector('[name=category]').value);
+  row.querySelector('[data-purchase-link]').hidden = !isStock;
+  row.querySelector('[name=ingredientId]').required = isStock;
+}
 function purchaseLine(l = {}) {
+  const category = ['ingredient', 'packaging', 'expense', 'personal'].includes(l.category) ? l.category : '';
+  const isStock = ['ingredient', 'packaging'].includes(category);
   const unit = String(l.unit || '').toLowerCase();
   let qty = l.amount ? l.amount / 1000 : (l.quantity ?? 1);
   if (unit === 'kg' || unit === 'l') qty *= 1000;
@@ -1961,13 +1969,15 @@ function purchaseLine(l = {}) {
     'Este item será usado como…',
     'category',
     [
+      ['', 'Escolha como usar este item'],
       ['ingredient', 'Ingrediente'],
       ['packaging', 'Embalagem'],
       ['expense', 'Outro custo'],
       ['personal', 'Item pessoal'],
     ],
-    l.category === 'review' ? 'ingredient' : l.category,
-  )}<div data-purchase-link ${['personal', 'expense'].includes(l.category) ? 'hidden' : ''}>${select('Ingrediente / embalagem equivalente', 'ingredientId', [['', 'Escolha para conferir'], ...state.data.ingredient.map((i) => [i.id, `${i.name} · ${i.unit}`])], l.ingredientId, ['personal', 'expense'].includes(l.category) ? '' : 'required')}</div>${field('Quantidade útil em g / ml / un', 'amount', qty, 'number', 'min="0.001" step="0.001" required')}${field('Total líquido da linha (R$)', 'total', (l.total ?? 0) / 100, 'number', 'min="0.01" step="0.01" required')}</div><p class="muted small-note">Unidade da origem: ${h(l.unit || 'manual')}. Confira o peso/volume líquido e a equivalência. Rateie frete e descontos antes de confirmar.</p>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
+    category,
+    'required',
+  )}<div data-purchase-link ${isStock ? '' : 'hidden'}>${select('Ingrediente / embalagem equivalente', 'ingredientId', [['', 'Escolha para conferir'], ...state.data.ingredient.map((i) => [i.id, `${i.name} · ${i.unit}`])], l.ingredientId, isStock ? 'required' : '')}</div>${field('Quantidade útil em g / ml / un', 'amount', qty, 'number', 'min="0.001" step="0.001" required')}${field('Total líquido da linha (R$)', 'total', (l.total ?? 0) / 100, 'number', 'min="0.01" step="0.01" required')}</div><p class="muted small-note">Unidade da origem: ${h(l.unit || 'manual')}. Confira o peso/volume líquido e a equivalência. Rateie frete e descontos antes de confirmar.</p>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
 }
 function purchaseForm(parsed) {
   openFlow(purchaseFlow(flowContext(), parsed));
@@ -3365,10 +3375,7 @@ document.addEventListener('change', async (ev) => {
       el.form.elements.marketingEvidence.required = el.checked;
     }
     if (el.name === 'category' && el.closest('[data-purchase-line]')) {
-      const row = el.closest('[data-purchase-line]'),
-        isStock = ['ingredient', 'packaging'].includes(el.value);
-      row.querySelector('[data-purchase-link]').hidden = !isStock;
-      row.querySelector('[name=ingredientId]').required = isStock;
+      syncPurchaseCategory(el.closest('[data-purchase-line]'));
     }
     if (el.name === 'ingredientId' && el.closest('[data-guided-line]')) {
       const row = el.closest('[data-guided-line]');
