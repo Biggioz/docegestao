@@ -58,3 +58,19 @@ test('rascunho aceita campos novos de rendimento e água e mantém isolamento', 
     assert.throws(()=>getDraft(db,{tenantId:'a',userId:'other'},d.key),/não encontrado/);
   } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('cenários de porção calculam vários tamanhos e saldo compartilhado sem alterar produtos', async () => {
+  const {portionScenarios} = await import('../src/recipe-composition.js');
+  const rows=[{name:'Brownie 60g',unit:'g',amount:60000,quantity:10},{name:'Brownie 80g',unit:'g',amount:80000,quantity:5}];
+  const before=JSON.stringify(rows);
+  const s=portionScenarios(rows,{unit:'g',amount:1200000},3600,'ESTIMADO');
+  assert.deepEqual(s.items.map(x=>x.knownCost),[180,240]);
+  assert.equal(s.balance.required,1000000);
+  assert.equal(s.balance.remaining,200000);
+  assert.equal(s.balance.shortage,0);
+  assert.equal(JSON.stringify(rows),before);
+  const invalid=portionScenarios([{...rows[0],unit:'ml'}],{unit:'g',amount:1200000},3600,'MEDIDO');
+  assert.equal(invalid.items[0].knownCost,null);
+  assert.equal(invalid.balance,null);
+  assert.equal(portionScenarios(rows,{unit:'g',amount:1200000},3600,'INCOMPLETO').items[0].state,'INCOMPLETO');
+});
