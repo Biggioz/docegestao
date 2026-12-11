@@ -19,12 +19,14 @@ export function kitchenInput(form, context) {
     productVersion: context.version,
     expectedRecipeId: context.expectedRecipeId || '',
     yield: num(b.yield),
+    ...(b.outputUnit ? { physicalOutput: { unit: b.outputUnit, amount: num(b.outputAmount, 1000) } } : {}),
     activeMinutes:
       b.activeHours === '' && b.activeMinutes === ''
         ? null
         : (num(b.activeHours, 60) || 0) + (num(b.activeMinutes) || 0),
     noHeating: b.noHeating === 'on',
-    extra: b.extraKinds === 'none' ? 0 : b.extraKinds ? num(b.extra, 100) : null,
+    extra: b.extraKinds === 'water' && b.waterMode === 'estimate' ? null : b.extraKinds === 'none' ? 0 : b.extraKinds ? num(b.extra, 100) : null,
+    ...(b.extraKinds === 'water' && b.waterMode === 'estimate' ? { waterEstimate: { litersMilli: num(b.waterLiters, 1000), tariff: num(b.waterTariff, 100), source: b.waterSource, date: b.waterDate } } : {}),
     extraComplete: b.extraKinds === 'none' || (!!b.extraKinds && b.extraComplete === 'on'),
     extraDescription: b.extraDescription,
     includedLabor: num(b.includedLabor, 100),
@@ -96,7 +98,9 @@ export function kitchenSummary(out, c) {
     c.cash(s.total) +
     '</strong></div><div class="prep-cost-row"><span>Rendimento</span><strong>' +
     s.yield +
-    ' unidades</strong></div><div class="prep-cost-row prep-unit"><strong>Custo por unidade</strong><strong>' +
+    ' unidades</strong></div>' +
+    (s.output ? '<div class="prep-cost-row"><span>Rendimento físico</span><strong>' + c.h((s.output.amount / 1000).toLocaleString('pt-BR')) + ' ' + c.h(s.output.unit) + '</strong></div>' : '') +
+    '<div class="prep-cost-row prep-unit"><strong>Custo por unidade</strong><strong>' +
     c.cash(s.unit) +
     '</strong></div>' +
     (s.missing.length
