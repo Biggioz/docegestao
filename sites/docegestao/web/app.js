@@ -3798,6 +3798,7 @@ document.addEventListener('submit', async (ev) => {
         await send('/finance/apply-price', {
           ...submittedContext.input,
           confirm: true,
+          expectedPrice: s.selected.price,
           productVersion: s.productVersion,
           recipeId: s.recipeId,
           recipeVersion: s.recipeVersion,
