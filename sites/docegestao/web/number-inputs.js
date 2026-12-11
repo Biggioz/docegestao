@@ -53,6 +53,8 @@ export function scaledInteger(value, scale = 1) {
 }
 export function numericSpec(label, name, step = '1', hint = '') {
   const precision = Math.max(0, Math.min(6, (String(step).split('.')[1] || '').length));
+  // Physical output uses a separate explicit unit selector. Never label it as sale units.
+  if (name === 'outputAmount' || name === 'portionAmount') return { unit: '', precision };
   let unit = /R\$/.test(label) ? 'BRL' : /%/.test(label) ? '%' : '';
   if (!unit && name === 'rate') unit = hint || '';
   if (!unit && /minutes|Minutes/.test(name)) unit = 'min';

@@ -5,7 +5,7 @@ import {
   importedDrafts,
   refreshSheetHistory,
 } from './sheet-import.js';
-import { equipmentRow, kitchenInput, kitchenSummary } from './kitchen.js';
+import { equipmentRow, kitchenInput, kitchenSummary, portionSummary } from './kitchen.js';
 import {
   installNumberInputs,
   formValues,
@@ -37,6 +37,8 @@ import {
   renderCostForm,
   renderGoalForm,
   syncCostForm,
+  renderCostSelection,
+  pendingCostSelection,
 } from './finance-planning.js';
 import { validateRuntimePayload } from './runtime.js';
 import {
@@ -64,7 +66,7 @@ import {
   personaImage,
 } from './assistant.js';
 import { prepareContacts, parseVCard } from './contacts.js';
-import { guidedFlow, guidedLine } from './guided.js';
+import { guidedFlow, guidedLine, portionLine } from './guided.js';
 import { syncPreparation, devices } from './preparation.js';
 import { draftKinds, captureDraft, applyDraftValues } from './draft-model.js';
 import { fieldState } from './field-engine.js';
@@ -207,18 +209,15 @@ function scheduleSimple(form) {
         simpleFinance: true,
       };
       form.querySelector('[data-simple-result]').innerHTML = renderSimpleResult(result, c);
-      form.querySelector('[data-action=simple-price-review]').disabled =
-        !!result.missing.length ||
-        result.intent === 'cost' ||
-        !result.selected ||
-        result.selected.economicProfit < 0;
+      form.querySelector('[data-action=simple-price-review]').disabled = !result.canApplyPrice;
       $('[data-finance-weights]').innerHTML = renderWeightChart(result, c);
       $('.finance-advice').innerHTML = simpleNext(result, c);
       const d = financeCache.get(state.me.tenant.id + '|' + c.month);
       if (d) $('[data-finance-goal-path]').innerHTML = renderGoalPath(result, d, c);
-      status.textContent = result.missing.length
-        ? 'Custo ou referências parciais · continue quando quiser'
-        : 'Simulação atualizada · catálogo preservado';
+      if (result.missing.length) status.textContent = 'Custo ou referências parciais · continue quando quiser';
+      else if (result.intent !== 'cost' && !result.canApplyPrice)
+        status.textContent = 'Para aplicar o preço, confira se ele cobre custos, trabalho e taxas na receita e no mês.';
+      else status.textContent = 'Simulação atualizada · catálogo preservado';
     } catch (e) {
       if (form.isConnected && seq === simpleSequence) {
         status.textContent = e.message;
@@ -523,6 +522,35 @@ function modal(name, content, context = {}) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   updateWizardReview();
+}
+// Queue lives only in this dialog and is scoped to the authenticated user and company.
+function costSelectionScope() {
+  return state.me?.tenant?.id && state.me?.user?.id
+    ? state.me.tenant.id + '|' + state.me.user.id
+    : null;
+}
+function openCostSelectionQueue(ids, scope) {
+  if (!scope || scope !== costSelectionScope() || !state.insights?.finance) return false;
+  const remaining = pendingCostSelection(ids, state.data['financial-cost'] || []);
+  if (!remaining.length) return false;
+  const [next, ...rest] = remaining;
+  modal('Incluir um custo',
+    (rest.length ? `<p class="muted">Mais ${rest.length} gasto(s) após este.</p>` : '') +
+      renderCostForm(null, next, pricingContext()),
+    { costQueue: rest, costScope: scope });
+  syncCostForm(dialog.querySelector('form'));
+  return true;
+}
+function confirmCostQueueClose() {
+  if (!Array.isArray(modalContext.costQueue)) return true;
+  const form = dialog.querySelector('form[data-form="financial-cost"]');
+  if (form?.dataset.submitting === 'true') {
+    toast('Aguarde a confirmação deste registro.');
+    return false;
+  }
+  return confirm(form?._command
+    ? 'O envio ainda não foi confirmado. Encerrar esta seleção? Confira os registros antes de tentar novamente.'
+    : 'Encerrar a seleção? Os gastos já salvos permanecem. O preenchimento atual e os demais não ficarão salvos.');
 }
 function errorForm(form, e) {
   const node = form.querySelector('.form-error');
@@ -1342,7 +1370,7 @@ function recipesContent() {
     .join('')}</div>`;
 }
 function wizardForm(kind, steps, label) {
-  let markup = `<form data-form="${kind}" data-wizard data-step-index="0" novalidate><div class="form-error" role="alert"></div><ol class="wizard-steps" aria-label="Etapas do formulário">${steps.map((s, i) => `<li class="${i === 0 ? 'current' : ''}" ${i === 0 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}</ol>${steps.map((s, i) => `<fieldset class="wizard-step" data-step="${i}" ${i ? 'hidden' : ''}><h3 tabindex="-1">${s.title}</h3><p class="muted">${s.hint || ''}</p>${s.content}</fieldset>`).join('')}<div class="wizard-footer"><span>Seus dados continuam aqui ao voltar.</span><div class="actions">${button('Voltar', 'wizard-back', '', 'ghost')}${button('Continuar ' + icon('arrow'), 'wizard-next', '', 'primary')}<button type="submit" class="primary" hidden>${label}</button></div></div></form>`;
+  let markup = `<form data-form="${kind}" data-wizard data-step-index="0" novalidate><div class="form-error" role="alert"></div><ol class="wizard-steps" aria-label="Etapas do formulário">${steps.map((s, i) => `<li class="${i === 0 ? 'current' : ''}" ${i === 0 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}</ol>${steps.map((s, i) => `<fieldset class="wizard-step" data-step="${i}" aria-labelledby="wizard-step-title-${i}" ${i ? 'hidden' : ''}><h3 id="wizard-step-title-${i}" tabindex="-1">${s.title}</h3><p class="muted">${s.hint || ''}</p>${s.content}</fieldset>`).join('')}<div class="wizard-footer"><span>${draftKinds.includes(kind) ? 'Seus dados continuam aqui ao voltar.' : 'Seus dados continuam aqui entre etapas. Se fechar, será preciso preencher novamente.'}</span><div class="actions">${button('Voltar', 'wizard-back', '', 'ghost')}${button('Continuar ' + icon('arrow'), 'wizard-next', '', 'primary')}<button type="submit" class="primary" hidden>${label}</button></div></div></form>`;
   if (kind === 'guided-recipe')
     markup = markup
       .replace('<form ', '<form class="recipe-smart-form" ')
@@ -1352,6 +1380,10 @@ function wizardForm(kind, steps, label) {
         '</div><aside class="prep-summary" aria-label="Resumo de custo"><div data-live-summary aria-live="polite"><h3>Resumo de custo</h3><p>Informe os ingredientes e o rendimento para calcular.</p></div></aside></div></form>',
       );
   return markup;
+}
+function confirmUnsavedWizardClose(form) {
+  return !form?.matches('[data-wizard]') || draftKinds.includes(form.dataset.form) ||
+    confirm('Fechar sem registrar? O preenchimento desta tela não ficará salvo.');
 }
 function wizardShow(form, index, focus = true) {
   const steps = [...form.querySelectorAll('[data-step]')],
@@ -1403,6 +1435,8 @@ function updateWizardReview() {
       const seq = ++kitchenPreviewSeq;
       clearTimeout(kitchenPreviewTimer);
       const summary = form.querySelector('[data-live-summary]');
+      const portion = form.querySelector('[data-portion-summary]');
+      if (portion) portion.innerHTML = '<p class="muted small-note">Calculando cenários…</p>';
       const body = kitchenInput(form, modalContext);
       if (
         !body.name ||
@@ -1413,6 +1447,7 @@ function updateWizardReview() {
         if (summary)
           summary.innerHTML =
             '<h3>Resumo de custo</h3><p>Complete os ingredientes e o rendimento para calcular.</p>';
+        if (portion) portion.innerHTML = '<p class="muted small-note">Complete o rendimento e os ingredientes para calcular.</p>';
         return;
       }
       if (summary) summary.setAttribute('aria-busy', 'true');
@@ -1422,6 +1457,8 @@ function updateWizardReview() {
             .then((out) => {
               if (!form.isConnected || seq !== kitchenPreviewSeq) return;
               summary.innerHTML = kitchenSummary(out, pricingContext());
+              const portion = form.querySelector('[data-portion-summary]');
+              if (portion) portion.innerHTML = portionSummary(out, pricingContext());
               summary.removeAttribute('aria-busy');
               review.innerHTML =
                 '<div class="prep-next"><h3>Confira e salve</h3><p>Ingredientes, trabalho e preparo estão no resumo. Salvar cria uma versão da receita; não produz nem altera seu preço.</p><p>Depois de salvar, você poderá definir o preço do produto.</p></div>';
@@ -1452,6 +1489,7 @@ function updateWizardReview() {
             .catch((e) => {
               if (form.isConnected && seq === kitchenPreviewSeq) {
                 summary.innerHTML = '<h3>Resumo de custo</h3><p>' + h(e.message) + '</p>';
+                if (portion) portion.innerHTML = '<p class="small-note">Confira os dados: ' + h(e.message) + '</p>';
                 summary.removeAttribute('aria-busy');
               }
             }),
@@ -1527,7 +1565,9 @@ function updateWizardReview() {
     }
   } catch (e) {
     review.innerHTML =
-      '<p class="notice">Confira os campos numéricos antes de continuar. Seu rascunho permanece salvo para correção.</p>';
+      '<p class="notice">Confira os campos numéricos antes de continuar. Corrija os dados nesta tela; o registro ainda não foi confirmado.</p>';
+    const portion = form.querySelector('[data-portion-summary]');
+    if (portion) portion.innerHTML = '<p class="small-note">Confira os campos para atualizar os formatos.</p>';
     const live = form.querySelector('[data-live-summary]');
     if (live) {
       ++kitchenPreviewSeq;
@@ -1749,6 +1789,7 @@ async function openFlow(flow, forcedKey) {
       );
       const renderers = {
         guided: () => guidedLine(flowContext()),
+        portion: () => portionLine(flowContext(), {}, form.elements.outputUnit?.value || 'un'),
         order: orderLine,
         recipe: recipeLine,
         purchase: purchaseLine,
@@ -1828,6 +1869,7 @@ function syncConditionalFields(form) {
     row.querySelector('[name=referenceAmount]').closest('label').firstChild.textContent =
       `Quantidade comprada (${i?.unit || row.querySelector('[name=unit]').value})`;
   }
+  for (const row of form.querySelectorAll('[data-purchase-line]')) syncPurchaseCategory(row);
   if (form.dataset.form === 'order') {
     const visible = fieldState({ goal: 'order', mode: form.elements.mode.value }).address;
     form.querySelector('#address-field').hidden = !visible;
@@ -1870,13 +1912,15 @@ function productForm(id) {
   openFlow(productFlow(flowContext(), id));
 }
 function orderLine(item = {}) {
+  const productId = item.productId || state.data.product.find((p) => !['archived', 'trashed'].includes(p.catalogStatus))?.id || '',
+    price = item.price ?? get('product', productId)?.price;
   return `<div class="line-editor" data-order-line><div class="form-grid">${select(
     'Produto · preço recuperado do catálogo',
     'productId',
-    state.data.product.map((p) => [p.id, `${p.name} — ${cash(p.price)}`]),
-    item.productId,
+    state.data.product.map((p) => [p.id, `${p.name} — ${p.price == null ? 'preço a definir' : cash(p.price)}`]),
+    productId,
     'required',
-  )}${field('Quantidade', 'quantity', item.quantity || 1, 'number', 'min="1" max="10000" step="1" required')}${field('Preço confirmado por unidade (R$)', 'price', (item.price ?? get('product', item.productId || state.data.product[0]?.id)?.price) != null ? (item.price ?? get('product', item.productId || state.data.product[0]?.id)?.price) / 100 : '', 'number', 'min="0.01" step="0.01" required inputmode="decimal"')}</div>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
+  )}${field('Quantidade', 'quantity', item.quantity || 1, 'number', 'min="1" max="10000" step="1" required')}${field('Preço confirmado por unidade (R$)', 'price', price != null ? price / 100 : '', 'number', 'min="0.01" step="0.01" required inputmode="decimal"')}</div>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
 }
 function orderForm(id) {
   openFlow(orderFlow(flowContext(), id));
@@ -1948,7 +1992,14 @@ async function orderDetail(id) {
     { id },
   );
 }
+function syncPurchaseCategory(row) {
+  const isStock = ['ingredient', 'packaging'].includes(row.querySelector('[name=category]').value);
+  row.querySelector('[data-purchase-link]').hidden = !isStock;
+  row.querySelector('[name=ingredientId]').required = isStock;
+}
 function purchaseLine(l = {}) {
+  const category = ['ingredient', 'packaging', 'expense', 'personal'].includes(l.category) ? l.category : '';
+  const isStock = ['ingredient', 'packaging'].includes(category);
   const unit = String(l.unit || '').toLowerCase();
   let qty = l.amount ? l.amount / 1000 : (l.quantity ?? 1);
   if (unit === 'kg' || unit === 'l') qty *= 1000;
@@ -1956,13 +2007,15 @@ function purchaseLine(l = {}) {
     'Este item será usado como…',
     'category',
     [
+      ['', 'Escolha como usar este item'],
       ['ingredient', 'Ingrediente'],
       ['packaging', 'Embalagem'],
       ['expense', 'Outro custo'],
       ['personal', 'Item pessoal'],
     ],
-    l.category === 'review' ? 'ingredient' : l.category,
-  )}<div data-purchase-link ${['personal', 'expense'].includes(l.category) ? 'hidden' : ''}>${select('Ingrediente / embalagem equivalente', 'ingredientId', [['', 'Escolha para conferir'], ...state.data.ingredient.map((i) => [i.id, `${i.name} · ${i.unit}`])], l.ingredientId, ['personal', 'expense'].includes(l.category) ? '' : 'required')}</div>${field('Quantidade útil em g / ml / un', 'amount', qty, 'number', 'min="0.001" step="0.001" required')}${field('Total líquido da linha (R$)', 'total', (l.total ?? 0) / 100, 'number', 'min="0.01" step="0.01" required')}</div><p class="muted small-note">Unidade da origem: ${h(l.unit || 'manual')}. Confira o peso/volume líquido e a equivalência. Rateie frete e descontos antes de confirmar.</p>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
+    category,
+    'required',
+  )}<div data-purchase-link ${isStock ? '' : 'hidden'}>${select('Ingrediente / embalagem equivalente', 'ingredientId', [['', 'Escolha para conferir'], ...state.data.ingredient.map((i) => [i.id, `${i.name} · ${i.unit}`])], l.ingredientId, isStock ? 'required' : '')}</div>${field('Quantidade útil em g / ml / un', 'amount', qty, 'number', 'min="0.001" step="0.001" required')}${field('Total líquido da linha (R$)', 'total', (l.total ?? 0) / 100, 'number', 'min="0.01" step="0.01" required')}</div><p class="muted small-note">Unidade da origem: ${h(l.unit || 'manual')}. Confira o peso/volume líquido e a equivalência. Rateie frete e descontos antes de confirmar.</p>${button('Remover item', 'remove-line', '', 'small ghost')}</div>`;
 }
 function purchaseForm(parsed) {
   openFlow(purchaseFlow(flowContext(), parsed));
@@ -2258,7 +2311,9 @@ document.addEventListener('click', async (ev) => {
         const form = b.closest('form'),
           step = Number(form.dataset.stepIndex);
         if (step) wizardShow(form, step - 1);
-        else {
+        else if (!draftKinds.includes(form.dataset.form)) {
+          if (confirmUnsavedWizardClose(form)) dialog.close();
+        } else {
           stashDraft();
           clearTimeout(draftTimer);
           await persistDraft(draftKey(currentFlow));
@@ -2350,6 +2405,16 @@ document.addEventListener('click', async (ev) => {
               ? 'Produto arquivado. Histórico preservado.'
               : 'Produto movido para a lixeira.',
         );
+        break;
+      }
+      case 'add-portion-line': {
+        const form = b.closest('form');
+        const rows = form?.querySelector('#portion-lines');
+        if (!rows || rows.children.length >= 50) throw Error('Limite de 50 formatos nesta simulação.');
+        rows.insertAdjacentHTML('beforeend', portionLine(flowContext(), {}, form.elements.outputUnit?.value || 'un'));
+        refreshNumbers(form);
+        stashDraft();
+        updateWizardReview();
         break;
       }
       case 'add-guided-line':
@@ -2465,7 +2530,7 @@ document.addEventListener('click', async (ev) => {
           'POST',
           (b.dataset.key ||= crypto.randomUUID()),
         );
-        state.data.customer.unshift(customer);
+        if (!state.data.customer.some((c) => c.id === customer.id)) state.data.customer.unshift(customer);
         const select = form.elements.customerId;
         select.innerHTML = state.data.customer
           .map(
@@ -2476,16 +2541,27 @@ document.addEventListener('click', async (ev) => {
         select.value = customer.id;
         form.elements.quickName.value = '';
         form.elements.quickPhone.value = '';
+        delete b.dataset.key;
         b.closest('details').open = false;
+        select.focus();
+        stashDraft();
+        updateWizardReview();
         toast('Cliente cadastrado e selecionado.');
         break;
       }
-      case 'close':
+      case 'close': {
+        if (!confirmCostQueueClose()) break;
+        const form = dialog.querySelector('form[data-wizard]');
+        if (form && !draftKinds.includes(form.dataset.form)) {
+          if (confirmUnsavedWizardClose(form)) dialog.close();
+          break;
+        }
         stashDraft();
         clearTimeout(draftTimer);
         if (currentFlow) await persistDraft(draftKey(currentFlow));
         dialog.close();
         break;
+      }
       case 'menu':
         {
           const open = $('.sidebar').classList.toggle('open');
@@ -2722,7 +2798,7 @@ document.addEventListener('click', async (ev) => {
       }
       case 'simple-price-review': {
         const s = simpleResult;
-        if (!s || s.missing.length) throw Error('Atualize e confira a simulação.');
+        if (!s?.canApplyPrice) throw Error('Atualize e confira a simulação.');
         modal(
           'Revisar novo preço',
           formStart('simple-apply') +
@@ -2825,10 +2901,12 @@ document.addEventListener('click', async (ev) => {
             form.elements.extra.value = '0';
             form.elements.extraComplete.checked = true;
           } else {
-            values.delete('none');
+            const wasNone = values.delete('none');
             values.has(b.dataset.value)
               ? values.delete(b.dataset.value)
               : values.add(b.dataset.value);
+            // A confirmed zero for no extras is not a price for a newly selected cost.
+            if (wasNone || !values.size) form.elements.extra.value = '';
             form.elements.extraComplete.checked = false;
           }
           field.value = [...values].join(',');
@@ -3083,6 +3161,17 @@ document.addEventListener('click', async (ev) => {
           'Por que esta orientação?',
           `${cost?.missing.length ? `<p>A receita selecionada está parcial. Falta conferir: ${cost.missing.map(h).join(', ')}. A composição permite corrigir cada valor na origem.</p>` : ''}<p>${h(d.nextAction.reason)}</p><p>Fonte: produtos entregues entre ${h(d.period.from)} e ${h(d.period.to)}, custos históricos e metas da revisão ${d.goal?.version ?? 'ainda não definida'}.</p><p>${h(d.overview.label)}</p><ul>${d.profit.missing.map((m) => '<li>' + h(m) + '</li>').join('')}</ul>`,
         );
+        break;
+      }
+      case 'financial-cost-select': {
+        if (!state.insights?.finance || !costSelectionScope()) break;
+        modal('Meus gastos', renderCostSelection({ ...pricingContext(), button }), { costSelection: true, costScope: costSelectionScope() });
+        break;
+      }
+      case 'financial-cost-choose': {
+        if (!modalContext.costSelection || modalContext.costScope !== costSelectionScope() || !dialog.contains(b)) break;
+        const ids = [...dialog.querySelectorAll('[data-cost-selection] input:checked')].map((el) => el.value);
+        if (!openCostSelectionQueue(ids, modalContext.costScope)) toast('Selecione pelo menos um gasto disponível.');
         break;
       }
       case 'financial-cost-new':
@@ -3348,10 +3437,7 @@ document.addEventListener('change', async (ev) => {
       el.form.elements.marketingEvidence.required = el.checked;
     }
     if (el.name === 'category' && el.closest('[data-purchase-line]')) {
-      const row = el.closest('[data-purchase-line]'),
-        isStock = ['ingredient', 'packaging'].includes(el.value);
-      row.querySelector('[data-purchase-link]').hidden = !isStock;
-      row.querySelector('[name=ingredientId]').required = isStock;
+      syncPurchaseCategory(el.closest('[data-purchase-line]'));
     }
     if (el.name === 'ingredientId' && el.closest('[data-guided-line]')) {
       const row = el.closest('[data-guided-line]');
@@ -3504,6 +3590,12 @@ document.addEventListener(
   true,
 );
 dialog.addEventListener('cancel', async (ev) => {
+  if (!confirmCostQueueClose()) { ev.preventDefault(); return; }
+  const form = dialog.querySelector('form[data-wizard]');
+  if (form && !draftKinds.includes(form.dataset.form)) {
+    if (!confirmUnsavedWizardClose(form)) ev.preventDefault();
+    return;
+  }
   if (!currentFlow || !draftKinds.includes(currentFlow.kind)) return;
   ev.preventDefault();
   stashDraft();
@@ -3724,6 +3816,7 @@ document.addEventListener('submit', async (ev) => {
         await send('/finance/apply-price', {
           ...submittedContext.input,
           confirm: true,
+          expectedPrice: s.selected.price,
           productVersion: s.productVersion,
           recipeId: s.recipeId,
           recipeVersion: s.recipeVersion,
@@ -3765,6 +3858,8 @@ document.addEventListener('submit', async (ev) => {
         );
         break;
       case 'financial-cost':
+        if (Array.isArray(submittedContext.costQueue) && (!form.isConnected || submittedContext.costScope !== costSelectionScope() || !state.insights?.finance))
+          throw new Error('A empresa ou a sessão mudou. Abra o cadastro novamente.');
         await send(
           submittedContext.id ? `/finance/costs/${submittedContext.id}` : '/finance/costs',
           {
@@ -4153,6 +4248,20 @@ document.addEventListener('submit', async (ev) => {
         done = false;
     }
     if (done) {
+      if (kind === 'financial-cost' && Array.isArray(submittedContext.costQueue)) {
+        const sameDialog = form.isConnected && dialog.open && modalContext.costQueue === submittedContext.costQueue;
+        if (!sameDialog || submittedContext.costScope !== costSelectionScope()) return;
+        currentFlow = null;
+        dialog.close();
+        try { await refresh(); } catch (e) {
+          toast('Gasto salvo. Não foi possível atualizar a lista; consulte os registros antes de continuar.');
+          return;
+        }
+        if (!dialog.open && route === 'finance' && submittedContext.costScope === costSelectionScope())
+          openCostSelectionQueue(submittedContext.costQueue, submittedContext.costScope);
+        toast('Gasto salvo.');
+        return;
+      }
       clearTimeout(draftTimer);
       if (submittedFlow) drafts.delete(draftKey(submittedFlow));
       currentFlow = null;

@@ -95,12 +95,15 @@ export function simpleSimulation(r, b) {
     settings = financeSettings(r);
   const cost = rec ? costRecipe(r, rec) : null,
     work = rec?.work || {};
-  const intent = ['margin', 'price', 'cost', 'goal'].includes(b.intent) ? b.intent : 'margin';
+  const intent = ['margin', 'price', 'multiple', 'cost', 'goal'].includes(b.intent) ? b.intent : 'margin';
   const margin = optional(
     b.marginBps ?? p.desiredMarginBps ?? settings.defaultMarginBps,
     'a margem',
     9999,
   );
+  const directPrice = ['price', 'multiple'].includes(intent);
+  const multiplierBps = intent === 'multiple' ? optional(b.multiplierBps, 'o multiplicador', 1000000) : null;
+  if (multiplierBps != null && multiplierBps < 100) fail('Use um multiplicador maior ou igual a 0,01.');
   const reduction =
     intent === 'cost' ? optional(b.costReductionBps ?? 0, 'a redução hipotética', 10000) : 0;
   const units = optional(b.simulatedUnits ?? 100, 'as unidades do cenário', 10000000);
@@ -112,8 +115,8 @@ export function simpleSimulation(r, b) {
   const s = pricingSimulation(r, {
     batchCost: adjusted,
     yield: rec?.yield,
-    price: intent === 'price' ? optional(b.price, 'o preço a testar', 10000000) : p.price,
-    marginBps: intent === 'price' ? 0 : margin,
+    price: intent === 'price' ? optional(b.price, 'o preço a testar', 10000000) : intent === 'multiple' ? null : p.price,
+    marginBps: directPrice ? 0 : margin,
     monthlyFixed: 0,
     monthlyUnits: units,
     workMinutes: work.activeMinutes,
@@ -123,7 +126,7 @@ export function simpleSimulation(r, b) {
     feesBps: settings.feesBps,
     includedLabor: work.includedLabor,
     costsReviewed: work.costsReviewed,
-  });
+  }, { costMultiplierBps: multiplierBps });
   s.productId = p.id;
   s.productVersion = p.version;
   s.recipeId = rec?.id ?? null;
@@ -134,20 +137,24 @@ export function simpleSimulation(r, b) {
   s.mode = 'contribution';
   s.intent = intent;
   s.missing = [...new Set([...s.missing, ...(!rec ? ['receita do produto'] : cost.missing)])];
-  if (intent === 'price' && b.price == null) s.missing.push('preço a testar');
+  if (intent === 'price' && (b.price == null || b.price === '')) s.missing.push('preço a testar');
+  if (intent === 'multiple' && multiplierBps == null) s.missing.push('multiplicador do custo');
   s.state = s.missing.length ? 'INCOMPLETO' : 'SIMULADO';
   if (s.missing.length) s.recommendation = null;
-  if (intent === 'price') s.recommendation = null;
+  if (directPrice) s.recommendation = null;
   const selected = s.scenarios.find(
-    (x) => x.label === (intent === 'price' ? 'Preço escolhido' : 'Meta escolhida'),
+    (x) => x.label === (directPrice ? 'Preço escolhido' : 'Meta escolhida'),
   );
   s.selected = selected || null;
+  s.canApplyPrice = !s.missing.length && intent !== 'cost' && selected?.price > 0 &&
+    s.floorPrice != null && selected.price >= s.floorPrice;
   s.knownUnitCost = cost?.unit ?? null;
   s.variableUnitCost =
     adjusted != null && s.addedLabor != null && rec?.yield
       ? ratio(adjusted + s.addedLabor, 1, rec.yield)
       : null;
   s.costReductionBps = reduction;
+  s.multiplierBps = multiplierBps;
   s.baselinePrice = p.price;
   s.goalPath =
     !s.missing.length && selected?.price > 0 && b.month
@@ -206,13 +213,17 @@ export function applySimplePrice(r, b) {
     s.settingsVersion !== b.settingsVersion
   )
     fail('As fontes mudaram. Recalcule antes de atualizar o preço.', 409);
-  if (s.missing.length || !s.selected || s.selected.price <= 0 || s.selected.economicProfit < 0)
+  if (!s.canApplyPrice)
     fail('Complete e confira os dados antes de aplicar um preço seguro.');
+  if ((b.intent === 'multiple' || b.expectedPrice != null) && b.expectedPrice !== s.selected.price)
+    fail('O preço calculado mudou. Revise o novo valor antes de confirmar.', 409);
   const next = r.update('product', p.id, p.version, { ...p, price: s.selected.price });
   r.create('price-decision', {
     productId: p.id,
     previousPrice: p.price,
     price: next.price,
+    intent: s.intent,
+    multiplierBps: s.multiplierBps,
     recipeId: s.recipeId,
     recipeVersion: s.recipeVersion,
     settingsVersion: s.settingsVersion,

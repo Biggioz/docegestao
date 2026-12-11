@@ -87,6 +87,41 @@ function result(c) {
     }<div class="detail-grid"><div class="explanation-box"><h2>${icon('receipt')} De onde vem o custo?</h2><p>Dos lotes de produtos usados na entrega. Alterar uma receita ou registrar uma compra mais recente não reescreve o custo histórico.</p>${link(c, 'Consultar custos das receitas', routeHref('cost', { returnTo: back }))}</div><div class="explanation-box"><h2>${icon('wallet')} E o dinheiro recebido?</h2><p>Receber do cliente e pagar uma compra são movimentos de caixa. Não subtraímos novamente a compra que já compõe o custo dos produtos entregues.</p>${link(c, 'Ver recebimentos e despesas', '#finance')}</div></div>${link(c, 'Conferir as vendas deste período', routeHref('sales', p), 'button secondary')}</section>`,
   );
 }
+// Display only: use the existing engine's known cents and reconcile before showing shares.
+export function rankedKnownCostRows(rows, total) {
+  if (!Number.isSafeInteger(total) || total <= 0) return null;
+  if (rows.some((r) => r.cost != null && (!Number.isSafeInteger(r.cost) || r.cost < 0))) return null;
+  const known = rows.filter((r) => r.cost != null);
+  if (known.reduce((sum, r) => sum + BigInt(r.cost), 0n) !== BigInt(total)) return null;
+  return [...known.sort((a, b) => b.cost - a.cost), ...rows.filter((r) => r.cost == null)].map((r) => ({
+    ...r,
+    shareTenths: r.cost == null ? null : Number((BigInt(r.cost) * 1000n + BigInt(total) / 2n) / BigInt(total)),
+  }));
+}
+
+function renderKnownCostRanking(c, recipe, value, estimate) {
+  // A composed product or ambiguous line mapping must not manufacture a breakdown.
+  const lines = recipe.lines, components = value.components;
+  if (!Array.isArray(lines) || !Array.isArray(components) ||
+      new Set(lines.map((x) => x.ingredientId)).size !== lines.length ||
+      new Set(components.map((x) => x.ingredientId)).size !== components.length ||
+      components.some((x) => !lines.some((l) => l.ingredientId === x.ingredientId))) return '';
+  const rows = lines.map((line) => ({
+    label: c.state.data.ingredient.find((i) => i.id === line.ingredientId)?.name || 'Ingrediente',
+    cost: components.find((x) => x.ingredientId === line.ingredientId)?.cost ?? null,
+    ingredientId: line.ingredientId,
+  }));
+  rows.push({ label: 'Gás / eletricidade', cost: recipe.energy?.cost ?? null });
+  rows.push({ label: 'Outros custos', cost: recipe.extra ?? null });
+  if (estimate) rows.push({ label: 'Trabalho adicional', cost: estimate.work ?? null });
+  const total = estimate?.total ?? value.total;
+  const ranked = rankedKnownCostRows(rows, total);
+  if (!ranked) return '';
+  const hidden = c.state.me.preferences?.hideMoney;
+  const partial = (estimate?.missing ?? value.missing ?? []).length > 0 || ranked.some((r) => r.cost == null);
+  return `<section class="explanation-box"><h2>O que mais pesa no custo</h2><p class="small-note">${c.cash(total)} por receita · ${partial ? 'custo conhecido, parcial' : 'custo conhecido'} · ${estimate ? 'com trabalho adicional conhecido' : 'antes do trabalho adicional'}. Sem rateio de despesas fixas ou taxas de venda.</p><div class="finance-weight-rows">${ranked.map((r) => `<div class="finance-weight-row"><span>${c.h(r.label)}</span>${hidden || r.cost == null ? '<span>—</span>' : `<meter min="0" max="1000" value="${r.shareTenths}" aria-label="${c.h(r.label)}: participação no custo conhecido"></meter>`}<strong>${r.cost == null ? 'A conferir' : c.cash(r.cost) + (hidden ? '' : ' · ' + (r.shareTenths / 10).toLocaleString('pt-BR') + '%')}</strong></div>`).join('')}</div><p class="small-note">Percentuais sobre o custo conhecido da receita, arredondados para exibição.</p></section>`;
+}
+
 function cost(c) {
   const { state, h, cash, table, empty, button } = c,
     selected = c.params.get('product'),
@@ -132,7 +167,11 @@ function cost(c) {
     );
   const estimate = state.insights.costs.find((x) => x.productId === p.id)?.preparation;
   const missing = estimate?.missing ?? value.missing;
-  const ingredients = recipe.lines.map((line) => {
+  const ingredients = [...recipe.lines].sort((a, b) => {
+    const ca = value.components.find((x) => x.ingredientId === a.ingredientId)?.cost;
+    const cb = value.components.find((x) => x.ingredientId === b.ingredientId)?.cost;
+    return ca == null ? (cb == null ? 0 : 1) : cb == null ? -1 : cb - ca;
+  }).map((line) => {
     const i = state.data.ingredient.find((i) => i.id === line.ingredientId),
       component = value.components.find((x) => x.ingredientId === line.ingredientId),
       purchase = component && state.data.purchase.find((p) => p.id === component.source);
@@ -142,7 +181,7 @@ function cost(c) {
     c,
     'Custo de ' + p.name,
     'Composição da receita atual; produções passadas preservam seus próprios custos.',
-    `<section class="card">${options}<div class="origin-note">${icon('book')} Receita v${recipe.number} · rendimento informado: ${recipe.yield} unidades</div><div class="detail-totals">${total('Custo por unidade', cash(estimate?.unit ?? value.unit), estimate?.state === 'partial' ? 'Custo parcial' : 'Inclui trabalho adicional conhecido')}${total('Custo por receita', cash(estimate?.total ?? value.total), `Dividido por ${recipe.yield} unidades`)}${total('Preço no catálogo', cash(p.price), 'O preço não é alterado nesta consulta')}</div>${missing.length ? `<div class="notice"><strong>O que falta conferir:</strong> ${h(missing.join(', '))}. Você pode completar os dados sem alterar o estoque.</div>` : ''}<p class="muted">Base de materiais e preparo: ${cash(value.total)}. Trabalho adicional: ${cash(estimate?.work)}. Sua referência de trabalho é reutilizada da empresa; não é pagamento realizado.</p><h2 class="detail-section-heading">Ingredientes e embalagens</h2>${table(['Item', 'Usado por receita', 'Custo conhecido', 'Origem do preço'], ingredients)}<div class="detail-grid"><section class="explanation-box"><h2>${icon('chef')} Energia e outros custos</h2><dl class="detail-list"><div><dt>Gás / eletricidade</dt><dd>${recipe.energy.cost === null ? 'Não informado' : cash(recipe.energy.cost)} ${c.badge(recipe.energy.state, recipe.energy.state === 'INCOMPLETO')}</dd></div><div><dt>Outros custos por receita</dt><dd>${cash(recipe.extra)} ${recipe.extraComplete ? '' : c.badge('A conferir', true)}</dd></div></dl></section><section class="explanation-box"><h2>${icon('receipt')} Como chegamos ao valor</h2><p>Ingredientes conhecidos + energia informada + outros custos registrados = ${cash(value.total)} por receita.</p><p>${cash(value.total)} ÷ ${recipe.yield} unidades = <strong>${cash(value.unit)} por unidade somente de materiais e preparo</strong>, antes do trabalho adicional.</p><p>Com o trabalho adicional conhecido, a referência é <strong>${cash(estimate?.total ?? value.total)} por receita · ${cash(estimate?.unit ?? value.unit)} por unidade</strong>.</p><p class="small-note">Preços vêm de referências manuais confirmadas ou compras equivalentes; confira a origem de cada item. Não são cotações atuais nem garantia de custo completo.</p></section></div><div class="actions">${['owner', 'manager', 'operator'].includes(state.me.role) ? button(missing.length ? 'Completar dados da receita' : 'Revisar receita', 'recipe', p.id, 'primary') : ''}${link(c, 'Conferir compras e ingredientes', '#stock', 'button secondary')}${p.price == null ? button('Definir preço de venda', 'product', p.id, 'secondary') : link(c, 'Simular um desconto', routeHref('int-9', { product: p.id, returnTo: routeHref('cost', { product: p.id }) }), 'button secondary')} ${button('Revisar ingredientes e referências', 'guided-recipe', p.id, 'secondary')}</div></section>`,
+    `<section class="card">${options}<div class="origin-note">${icon('book')} Receita v${recipe.number} · rendimento informado: ${recipe.yield} unidades</div><div class="detail-totals">${total('Custo por unidade', cash(estimate?.unit ?? value.unit), estimate?.state === 'partial' ? 'Custo parcial' : 'Inclui trabalho adicional conhecido')}${total('Custo por receita', cash(estimate?.total ?? value.total), `Dividido por ${recipe.yield} unidades`)}${total('Preço no catálogo', cash(p.price), 'O preço não é alterado nesta consulta')}</div>${missing.length ? `<div class="notice"><strong>O que falta conferir:</strong> ${h(missing.join(', '))}. Você pode completar os dados sem alterar o estoque.</div>` : ''}<p class="muted">Base de materiais e preparo: ${cash(value.total)}. Trabalho adicional: ${cash(estimate?.work)}. Sua referência de trabalho é reutilizada da empresa; não é pagamento realizado.</p>${renderKnownCostRanking(c, recipe, value, estimate)}<h2 class="detail-section-heading">Ingredientes e embalagens</h2>${table(['Item', 'Usado por receita', 'Custo conhecido', 'Origem do preço'], ingredients)}<div class="detail-grid"><section class="explanation-box"><h2>${icon('chef')} Energia e outros custos</h2><dl class="detail-list"><div><dt>Gás / eletricidade</dt><dd>${recipe.energy.cost === null ? 'Não informado' : cash(recipe.energy.cost)} ${c.badge(recipe.energy.state, recipe.energy.state === 'INCOMPLETO')}</dd></div><div><dt>Outros custos por receita</dt><dd>${cash(recipe.extra)} ${recipe.extraComplete ? '' : c.badge('A conferir', true)}</dd></div></dl></section><section class="explanation-box"><h2>${icon('receipt')} Como chegamos ao valor</h2><p>Ingredientes conhecidos + energia informada + outros custos registrados = ${cash(value.total)} por receita.</p><p>${cash(value.total)} ÷ ${recipe.yield} unidades = <strong>${cash(value.unit)} por unidade somente de materiais e preparo</strong>, antes do trabalho adicional.</p><p>Com o trabalho adicional conhecido, a referência é <strong>${cash(estimate?.total ?? value.total)} por receita · ${cash(estimate?.unit ?? value.unit)} por unidade</strong>.</p><p class="small-note">Preços vêm de referências manuais confirmadas ou compras equivalentes; confira a origem de cada item. Não são cotações atuais nem garantia de custo completo.</p></section></div><div class="actions">${['owner', 'manager', 'operator'].includes(state.me.role) ? button(missing.length ? 'Completar dados da receita' : 'Revisar receita', 'recipe', p.id, 'primary') : ''}${link(c, 'Conferir compras e ingredientes', '#stock', 'button secondary')}${p.price == null ? button('Definir preço de venda', 'product', p.id, 'secondary') : link(c, 'Simular preço', routeHref('finance', { product: p.id, section: 'simulator', returnTo: routeHref('cost', { product: p.id }) }), 'button secondary')} ${button('Revisar ingredientes e referências', 'guided-recipe', p.id, 'secondary')}</div></section>`,
   );
 }
 function order(c) {

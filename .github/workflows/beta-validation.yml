@@ -1,0 +1,52 @@
+name: DoceGestao - validacao beta
+on:
+  push:
+    branches: [ux-test-001-governanca]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docegestao-beta-validation
+  cancel-in-progress: true
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+      - name: Validar sintaxe e contratos de interface
+        run: |
+          node --version
+          npm run check
+          node --test test/ux-wizard-contract.test.js
+      - name: Instalar dependencias do servidor
+        run: npm ci --no-audit --no-fund
+      - name: Regressao do servidor em ambiente descartavel
+        run: npm test
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+      - name: Validar adaptacao Sites
+        working-directory: sites/docegestao
+        run: |
+          npm ci --no-audit --no-fund
+          cp .openai/hosting.example.json .openai/hosting.json
+          npm run build
+          npm test
+          cmp core/finance.js ../../src/finance.js
+          cmp core/simple-finance.js ../../src/simple-finance.js
+          ln -s sites/docegestao/node_modules ../../node_modules
+          cd ../..
+          node --test test/simple-finance.test.js

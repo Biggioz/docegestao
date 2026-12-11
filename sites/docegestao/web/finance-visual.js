@@ -47,7 +47,7 @@ export function renderFinanceAdvice(d, c) {
 }
 export function renderCostOverview(d, c) {
   const x = d.costs || {};
-  return `<section class="card finance-cost-overview" aria-label="Seus custos"><div class="finance-panel-heading"><h2>Meus gastos do negócio</h2>${c.button('Adicionar gasto', 'financial-cost-new', 'other', 'small ghost')}</div><a class="simple-expense" href="${c.h(link(c, 'costs'))}"><span>Contas do negócio · fixas</span><strong>${x.fixedKnown ? c.cash(x.fixed) : 'A informar'}</strong></a><a class="simple-expense" href="${c.h(link(c, 'costs'))}"><span>Custos de produção · variáveis</span><strong>${x.variableKnown ? c.cash(x.variable) : 'A informar'}</strong></a><p class="finance-small-note">Premissas mensais atuais, não pagamentos. ${x.pendingCount ? x.pendingCount + ' gasto(s) para conferir.' : ''} <a href="${c.h(link(c, 'costs'))}">Editar e consultar registros</a></p></section>`;
+  return `<section class="card finance-cost-overview" aria-label="Seus custos"><div class="finance-panel-heading"><h2>Meus gastos do negócio</h2>${c.button('Adicionar gasto', 'financial-cost-select', '', 'small ghost')}</div><a class="simple-expense" href="${c.h(link(c, 'costs'))}"><span>Contas do negócio · fixas</span><strong>${x.fixedKnown ? c.cash(x.fixed) : 'A informar'}</strong></a><a class="simple-expense" href="${c.h(link(c, 'costs'))}"><span>Custos de produção · variáveis</span><strong>${x.variableKnown ? c.cash(x.variable) : 'A informar'}</strong></a><p class="finance-small-note">Premissas mensais atuais, não pagamentos. ${x.pendingCount ? x.pendingCount + ' gasto(s) para conferir.' : ''} <a href="${c.h(link(c, 'costs'))}">Editar e consultar registros</a></p></section>`;
 }
 export function renderLiveSummary(s, c) {
   const { cash, h } = c,

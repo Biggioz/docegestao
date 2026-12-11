@@ -19,15 +19,18 @@ export function kitchenInput(form, context) {
     productVersion: context.version,
     expectedRecipeId: context.expectedRecipeId || '',
     yield: num(b.yield),
+    ...(b.outputUnit ? { physicalOutput: { unit: b.outputUnit, amount: num(b.outputAmount, 1000) } } : {}),
+    portions: [...form.querySelectorAll('[data-portion-line]')].map(row => ({name:v(row,'portionName'),unit:v(row,'portionUnit'),amount:num(v(row,'portionAmount'),1000),quantity:num(v(row,'portionQty'))})),
     activeMinutes:
       b.activeHours === '' && b.activeMinutes === ''
         ? null
         : (num(b.activeHours, 60) || 0) + (num(b.activeMinutes) || 0),
     noHeating: b.noHeating === 'on',
-    extra: num(b.extra),
-    extraComplete: b.extraComplete === 'on',
+    extra: b.extraKinds === 'water' && b.waterMode === 'estimate' ? null : b.extraKinds === 'none' ? 0 : b.extraKinds ? num(b.extra, 100) : null,
+    ...(b.extraKinds === 'water' && b.waterMode === 'estimate' ? { waterEstimate: { litersMilli: num(b.waterLiters, 1000), tariff: num(b.waterTariff, 100), source: b.waterSource, date: b.waterDate } } : {}),
+    extraComplete: b.extraKinds === 'none' || (!!b.extraKinds && b.extraComplete === 'on'),
     extraDescription: b.extraDescription,
-    includedLabor: num(b.includedLabor),
+    includedLabor: num(b.includedLabor, 100),
     costsReviewed: b.costsReviewed === 'on',
     equipmentUses: [...form.querySelectorAll('[data-equipment-row]')].map((row) => {
       if (row.dataset.minimal) return equipmentInput(row);
@@ -68,6 +71,17 @@ export function kitchenInput(form, context) {
     })),
   };
 }
+export function portionSummary(out, c) {
+  const s=out.preparationSummary?.portions;
+  if (!s?.items?.length) return '';
+  const quantity = (n, unit) => n == null ? 'A informar' : (n/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' '+c.h(unit);
+  return '<div class="prep-next"><h3>Formatos simulados</h3>' + s.items.map(x =>
+    '<div class="prep-cost-row"><span>'+c.h(x.name || 'Formato sem nome')+'<small> · '+quantity(x.amount,x.unit)+(x.quantity == null ? '' : ' × '+x.quantity)+'</small></span><strong>'+c.cash(x.knownCost)+(x.state==='INCOMPLETO'?' · parcial':x.state==='ESTIMADO'?' · estimado':'')+'</strong></div>'+
+    (x.missing?'<p class="small-note">'+c.h(x.missing)+'</p>':'')
+  ).join('')+(s.balance?'<p class="small-note">Consumo planejado: '+quantity(s.balance.required,s.balance.unit)+' · '+(s.balance.shortage?'Falta '+quantity(s.balance.shortage,s.balance.unit):'Restante '+quantity(s.balance.remaining,s.balance.unit))+'</p>':'<p class="small-note">Informe quantidades e unidades compatíveis para comparar o rendimento total.</p>')+
+  '<p class="small-note">Custo de referência da porção da receita, antes de complementos exclusivos, taxas e despesas fixas. Não é vínculo de produto, estoque disponível ou produção confirmada.</p></div>';
+}
+
 export function kitchenSummary(out, c) {
   const s = out.preparationSummary;
   if (!s) return '<p>Custo ainda não disponível.</p>';
@@ -96,7 +110,9 @@ export function kitchenSummary(out, c) {
     c.cash(s.total) +
     '</strong></div><div class="prep-cost-row"><span>Rendimento</span><strong>' +
     s.yield +
-    ' unidades</strong></div><div class="prep-cost-row prep-unit"><strong>Custo por unidade</strong><strong>' +
+    ' unidades</strong></div>' +
+    (s.output ? '<div class="prep-cost-row"><span>Rendimento físico</span><strong>' + c.h((s.output.amount / 1000).toLocaleString('pt-BR')) + ' ' + c.h(s.output.unit) + '</strong></div>' : '') +
+    '<div class="prep-cost-row prep-unit"><strong>Custo por unidade</strong><strong>' +
     c.cash(s.unit) +
     '</strong></div>' +
     (s.missing.length
@@ -104,6 +120,7 @@ export function kitchenSummary(out, c) {
         s.missing.map((m) => '<li>' + c.h(m) + '</li>').join('') +
         '</ul></details>'
       : '') +
+    portionSummary(out,c) +
     '<small>Referência de custo; não é lucro, pagamento ou produção. ' +
     c.h(s.formula) +
     '</small>'

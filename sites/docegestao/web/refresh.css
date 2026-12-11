@@ -3279,3 +3279,52 @@ dialog.recipe-dialog { width:min(1180px,calc(100% - 24px)); max-width:none; }
 .prep-estimate {flex-wrap:wrap;}
 .prep-estimate>details {flex-basis:100%;font-size:.75rem;}
 .prep-estimate table {font-size:.75rem;}
+
+/* UX-TEST-001 — guided forms: explicit hierarchy and comfortable mobile controls. */
+.wizard-footer > span {
+  color: #72566e;
+  font-size: .75rem;
+  line-height: 1.5;
+}
+.wizard-step h3:focus-visible {
+  outline: 3px solid #b57f43;
+  outline-offset: 3px;
+}
+.dialog-head > button[data-action="close"] {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .wizard-footer,
+  .recipe-smart-form .wizard-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+  }
+  .wizard-footer > span {
+    display: block;
+    max-width: none;
+    font-size: .75rem;
+  }
+  .wizard-footer > .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .wizard-footer > .actions > button.primary:not([hidden]) {
+    flex: 1 1 130px;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .wizard-footer > .actions > button[data-action="wizard-back"] {
+    min-height: 44px;
+  }
+  .recipe-smart-form .prep-clock input,
+  .recipe-smart-form .prep-time input,
+  .recipe-smart-form .prep-equipment select {
+    min-height: 44px;
+  }
+}

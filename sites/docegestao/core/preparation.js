@@ -1,3 +1,4 @@
+import { portionScenarios } from './recipe-composition.js';
 import { ratio } from './domain.js';
 import { financeSettings, saveFinanceSettings } from './simple-finance.js';
 import { integer, fail } from './security.js';
@@ -36,11 +37,13 @@ export function preparationSummary(out) {
   const missing = [...cost.missing];
   if (labor == null) missing.push('referência de trabalho e valor da hora');
   const uses = rec.energy.uses || [];
-  const estimated = uses.some((u) => u.state === 'ESTIMADO') || rec.energy.state === 'ESTIMADO';
+  const estimated = uses.some((u) => u.state === 'ESTIMADO') || rec.energy.state === 'ESTIMADO' || rec.waterEstimate?.state === 'ESTIMADO';
   return {
     total,
     unit: ratio(total, 1, rec.yield),
     yield: rec.yield,
+    output: rec.output || null,
+    portions: portionScenarios(rec.portionScenarios, rec.output || {unit:'un',amount:rec.yield*1000},total,missing.length?'INCOMPLETO':estimated?'ESTIMADO':'MEDIDO'),
     state: missing.length ? 'partial' : estimated ? 'estimated' : 'confirmed',
     missing,
     rows: [
@@ -64,8 +67,9 @@ export function preparationSummary(out) {
             },
           ]),
       {
-        label: 'Outros custos informados',
-        value: rec.extraComplete || rec.extra > 0 ? rec.extra : null,
+        label: rec.waterEstimate ? 'Água' : 'Outros custos informados',
+        value: rec.waterEstimate ? rec.waterEstimate.cost : rec.extraComplete || rec.extra > 0 ? rec.extra : null,
+        estimated: rec.waterEstimate?.state === 'ESTIMADO',
       },
     ],
     tables: uses.map((use) =>
