@@ -119,7 +119,32 @@ test('GAST-ADAPT-001: cost suggestions open the existing form without inventing 
     assert.equal(calls.kind, 'water');
     const source = read(prefix + 'finance-planning.js');
     assert.ok(source.includes("x.amount == null ? 'Valor a definir' : cash(x.amount)"));
-    assert.ok(source.includes("button(x.name, 'financial-cost-new', x.id, 'small')"));
+    assert.ok(source.includes("renderCostSelection(c)"));
   }
   assert.equal(read('../web/finance-planning.js'), read('../sites/docegestao/web/finance-planning.js'));
+});
+
+test('GAST-ADAPT-001: selection starts empty, removes unavailable/duplicate IDs and does not register facts', async () => {
+  for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+    const { pendingCostSelection, renderCostSelection } = await import(prefix + 'finance-planning.js');
+    const active = [{name:'Energia elétrica',facts:{kind:'energy'},status:'active'}];
+    const archived = [{name:'Gás',facts:{kind:'energy'},status:'archived'}];
+    assert.deepEqual(pendingCostSelection(['gas','electricity','gas','invalid','water-bill'], [...active,...archived]), ['gas','water-bill']);
+    assert.deepEqual(pendingCostSelection([], active), []);
+    const html = renderCostSelection({
+      state:{data:{'financial-cost':active}},
+      button:(label,action)=>'<button type="button" data-action="'+action+'">'+label+'</button>',
+      h:String,
+    });
+    assert.match(html, /type="checkbox" value="gas"/);
+    assert.doesNotMatch(html, /value="electricity"|checked|\/finance\/costs/);
+    assert.match(html, /data-action="financial-cost-choose"/);
+    const app = read(prefix + 'app.js');
+    assert.ok(app.includes('submittedContext.costScope !== costSelectionScope()'));
+    assert.ok(app.includes('openCostSelectionQueue(submittedContext.costQueue, submittedContext.costScope)'));
+    assert.ok(app.includes('if (!confirmCostQueueClose())'));
+    assert.ok(app.includes('Gasto salvo. Não foi possível atualizar a lista'));
+  }
+  assert.equal(read('../web/finance-planning.js'), read('../sites/docegestao/web/finance-planning.js'));
+  assert.equal(read('../web/finance-visual.js'), read('../sites/docegestao/web/finance-visual.js'));
 });
