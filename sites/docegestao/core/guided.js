@@ -1,4 +1,5 @@
 import { kitchenEnergy } from './kitchen.js';
+import { portionScenarios } from './recipe-composition.js';
 import { simpleSimulation } from './simple-finance.js';
 import { preparationSummary } from './preparation.js';
 import { repository } from './db.js';
@@ -127,7 +128,10 @@ export function guidedRecipe(db, ctx, b) {
   const previous = latestRecipe(r, p.id);
   const output = recipePhysicalOutput(b.physicalOutput);
   const water = b.journey === true ? recipeWaterEstimate(b.waterEstimate, b.extraKinds, b.extra) : null;
+  if (water && b.includedLabor > 0) fail('O valor estimado da água não inclui trabalho. Confira o trabalho já incluído.');
   const extra = water ? water.cost : b.extra;
+  const portions = b.portions === undefined ? [] : b.portions;
+  const validatedPortions = portionScenarios(portions, output || {unit:'un',amount:integer(b.yield,'o rendimento',1,100000)*1000}, null, 'INCOMPLETO').items.map(({name,unit,amount,quantity})=>({name,unit,amount,quantity}));
   const preserveEnergy =
     previous && (!previous.preparation || previous.preparation === b.preparation);
   const rec = recipe(db, ctx, {
@@ -155,6 +159,7 @@ export function guidedRecipe(db, ctx, b) {
     ...rec,
     preparation: b.preparation,
     ...(output ? { output } : {}),
+    ...(validatedPortions.length ? { portionScenarios: validatedPortions } : {}),
     ...(water ? { waterEstimate: water } : {}),
     instructions:
       b.instructions === undefined
