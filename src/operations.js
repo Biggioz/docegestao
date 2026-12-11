@@ -258,10 +258,11 @@ export function costRecipe(r, rec) {
     total += rec.energy.knownCost ?? 0;
   } else total += rec.energy.cost;
   if (!rec.extraComplete) missing.push('outros custos não conferidos');
+  if (rec.waterEstimate?.state === 'INCOMPLETO') missing.push(...rec.waterEstimate.missing);
   return {
     total,
     unit: ratio(total, 1, rec.yield),
-    state: missing.length ? 'INCOMPLETO' : rec.energy.state,
+    state: missing.length ? 'INCOMPLETO' : rec.waterEstimate?.state === 'ESTIMADO' ? 'ESTIMADO' : rec.energy.state,
     missing,
     components,
     provenance: {
