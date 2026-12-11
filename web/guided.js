@@ -17,6 +17,10 @@ export function guidedLine(c, line = {}) {
     'g',
   )}</div>${field('Quantidade usada na receita', 'amount', line.amount != null ? line.amount / 1000 : '', 'number', 'required min="0.001" step="0.001" inputmode="decimal"')}<details data-reference class="recipe-reference" ${reference ? '' : 'open'}><summary>${reference ? 'Alterar preço de referência' : 'Informar preço · pode ser depois'}</summary><p data-price-origin class="muted small-note">${reference ? h(reference.sourceKind === 'stock-average' ? 'Média ponderada do saldo apto. Origem nos lotes; referência manual não substitui esse estoque.' : `Preço ${reference.sourceKind === 'manual' ? 'informado' : 'da compra'} de ${reference.date}. Em branco, reutilizamos essa referência.`) : 'Sem preço conhecido, o custo fica parcial. Pode completar depois.'}</p><div class="form-grid">${field('Quantidade comprada (g / ml / un)', 'referenceAmount', '', 'number', 'min="0.001" step="0.001" placeholder="Ex.: 1000"')}${field('Valor pago por essa quantidade (R$)', 'referenceTotal', '', 'number', 'min="0.01" step="0.01" placeholder="Ex.: 36,00"')}</div><small>Ex.: comprou 1 kg de chocolate por R$ 36? Informe 1000 g e R$ 36,00. Embalagem individual: quantidade comprada em unidades e valor do pacote. Não registra compra ou estoque.</small></details></div>${button('Remover desta receita', 'remove-line', '', 'small ghost')}</div>`;
 }
+export function portionLine(c, line = {}, unit = 'un') {
+  return `<div class="line-editor" data-portion-line><div class="fields">${c.field('Nome do formato', 'portionName', line.name || '', 'text', 'maxlength="120" placeholder="Ex.: Brownie 60 g"')}${c.select('Unidade da porção', 'portionUnit', [['un','Unidades'],['g','Gramas'],['ml','Mililitros']], line.unit || unit)}${c.field('Quantidade da receita por produto', 'portionAmount', line.amount == null ? '' : line.amount / 1000, 'number', 'min="0.001" max="1000000" step="0.001"')}${c.field('Quantos pretende fazer? · opcional', 'portionQty', line.quantity ?? '', 'number', 'min="1" max="1000000" step="1"')}</div>${c.button('Remover formato', 'remove-line', '', 'small ghost')}</div>`;
+}
+
 export function guidedFlow(c, productId = '') {
   const { state, get, h, field, select, wizardForm } = c,
     p = get('product', productId),
@@ -59,6 +63,12 @@ export function guidedFlow(c, productId = '') {
           title: 'Quanto rende?',
           hint: 'Informe as unidades comerciais. Se souber, registre também o peso ou volume pronto, sem conversões automáticas.',
           content: `<div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<details class="optional"${rec?.output ? ' open' : ''}><summary>Peso ou volume da receita pronta</summary>${select('Unidade', 'outputUnit', [['', 'Não informar'], ['g', 'Gramas'], ['ml', 'Mililitros']], rec?.output?.unit || '')}<div data-output-amount ${rec?.output ? '' : 'hidden'}>${field('Quantidade pronta na unidade escolhida', 'outputAmount', rec?.output?.amount == null ? '' : rec.output.amount / 1000, 'number', 'min="0.001" max="1000000" step="0.001"')}</div><small>Esta medida é a receita inteira, não o peso de cada doce.</small></details></div>`,
+        },
+        {
+          label: 'Produtos',
+          title: 'O que você faz com esta receita?',
+          hint: 'Simule os formatos e quantidades que pretende produzir. Você pode completar depois.',
+          content: `<details class="optional"${rec?.portionScenarios?.length ? ' open' : ''}><summary>Simular um ou vários formatos de produto</summary><p class="small-note">Use a mesma unidade do rendimento escolhido. A simulação não vincula produtos do catálogo nem reserva estoque.</p><div id="portion-lines">${(rec?.portionScenarios || []).map(l => portionLine(c,l,rec?.output?.unit || 'un')).join('')}</div>${c.button('Adicionar formato', 'add-portion-line', '', 'small')}<div data-portion-summary aria-live="polite"></div></details>`,
         },
         {
           label: 'Resultado',
