@@ -163,3 +163,30 @@ test('redução não reduz o trabalho que já estava nos extras; configuração 
   );
   assert.throws(() => simpleSimulation(r, { productId: 'p', simulatedUnits: 0 }), /maior que zero/);
 });
+
+test('PREC-INT-001: multiplicador usa a receita original, não arredonda a unidade antes de calcular', () => {
+  const r = fixture();
+  r.data.recipe[0].extra = 10001;
+  const before = JSON.stringify(r.data);
+  const s = simpleSimulation(r, { productId: 'p', intent: 'multiple', multiplierBps: 20000 });
+  assert.equal(s.selected.price, 1001);
+  assert.equal(s.intent, 'multiple');
+  assert.equal(s.recommendation, null);
+  assert.equal(JSON.stringify(r.data), before);
+  const input = { productId: 'p', intent: 'multiple', multiplierBps: 20000,
+    confirm: true, expectedPrice: 1001, productVersion: s.productVersion,
+    recipeId: s.recipeId, recipeVersion: s.recipeVersion, settingsVersion: s.settingsVersion };
+  assert.throws(() => applySimplePrice(r, {...input, expectedPrice: 1000}), /preço calculado mudou/);
+  assert.equal(r.data.product[0].price, 650);
+  assert.equal(applySimplePrice(r, input).price, 1001);
+});
+test('PREC-INT-001: multiplicador ausente ou custos ausentes não autorizam preço', () => {
+  const r = fixture();
+  const blank = simpleSimulation(r, {productId:'p',intent:'multiple'});
+  assert.equal(blank.selected, null);
+  assert.ok(blank.missing.includes('multiplicador do custo'));
+  assert.throws(() => simpleSimulation(r, {productId:'p',intent:'multiple',multiplierBps:0}));
+  const incomplete = simpleSimulation(fixture({'finance-settings':[]}), {productId:'p',intent:'multiple',multiplierBps:20000});
+  assert.ok(incomplete.missing.length);
+  assert.equal(incomplete.recommendation, null);
+});
