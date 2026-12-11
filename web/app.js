@@ -2881,10 +2881,12 @@ document.addEventListener('click', async (ev) => {
             form.elements.extra.value = '0';
             form.elements.extraComplete.checked = true;
           } else {
-            values.delete('none');
+            const wasNone = values.delete('none');
             values.has(b.dataset.value)
               ? values.delete(b.dataset.value)
               : values.add(b.dataset.value);
+            // A confirmed zero for no extras is not a price for a newly selected cost.
+            if (wasNone || !values.size) form.elements.extra.value = '';
             form.elements.extraComplete.checked = false;
           }
           field.value = [...values].join(',');
