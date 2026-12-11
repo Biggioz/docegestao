@@ -88,3 +88,38 @@ test('UX-02 and UX-06: ambiguous purchase classification and catalog price contr
   }
   assert.equal(read('../web/flows.js'), read('../sites/docegestao/web/flows.js'));
 });
+
+test('GAST-ADAPT-001: cost suggestions open the existing form without inventing a value', async () => {
+  for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+    const { suggestedCosts, renderCostForm, costKinds } = await import(prefix + 'finance-planning.js');
+    const active = [{ name: ' Energia ELETRICA ', facts: { kind: 'energy' } }];
+    assert.ok(!suggestedCosts(active).some((x) => x.id === 'electricity'));
+    assert.ok(suggestedCosts(active).some((x) => x.id === 'gas'));
+    assert.ok(suggestedCosts([]).some((x) => x.id === 'water-bill'));
+    assert.ok(suggestedCosts([]).every((x) => costKinds.some(([kind]) => kind === x.kind)));
+    const calls = {};
+    const c = {
+      state: { data: { product: [] } },
+      field: (label, name, value) => { calls[name] = value; return ''; },
+      select: (label, name, options, value) => { calls[name] = value; return ''; },
+      formStart: (kind) => '<form data-form="' + kind + '">',
+      formEnd: () => '</form>',
+    };
+    assert.match(renderCostForm(null, 'gas', c), /data-form="financial-cost"/);
+    assert.equal(calls.name, 'Gás');
+    assert.equal(calls.kind, 'energy');
+    assert.equal(calls.amount, '');
+    assert.equal(calls.includedInRecipe, 'unknown');
+    renderCostForm(null, 'other', c);
+    assert.equal(calls.name, '');
+    assert.equal(calls.kind, 'other');
+    renderCostForm({name:'Conta existente', amount:0, facts:{kind:'water',frequency:'monthly',behavior:'unknown',scope:'shared',includedInRecipe:'unknown'},source:{}}, 'gas', c);
+    assert.equal(calls.name, 'Conta existente');
+    assert.equal(calls.amount, 0);
+    assert.equal(calls.kind, 'water');
+    const source = read(prefix + 'finance-planning.js');
+    assert.ok(source.includes("x.amount == null ? 'Valor a definir' : cash(x.amount)"));
+    assert.ok(source.includes("button(x.name, 'financial-cost-new', x.id, 'small')"));
+  }
+  assert.equal(read('../web/finance-planning.js'), read('../sites/docegestao/web/finance-planning.js'));
+});
