@@ -43,6 +43,35 @@ export function priceReference(db, ctx, b) {
     provenance: provenance(ctx, 'manual', { type: 'manual-price', ingredientId: i.id }),
   });
 }
+// Rendimento físico é uma referência adicional; nunca substitui a contagem legada de doces.
+export function recipePhysicalOutput(raw) {
+  if (raw == null || raw.unit === '') return null;
+  if (!['g', 'ml'].includes(raw.unit)) fail('Escolha gramas ou mililitros para o rendimento físico.');
+  return { unit: raw.unit, amount: integer(raw.amount, 'o rendimento físico em milésimos', 1, 1000000000) };
+}
+// A água estimada ocupa o campo existente de extras somente quando é o único extra.
+export function recipeWaterEstimate(raw, extraKinds, manualExtra) {
+  if (raw == null) return null;
+  if (extraKinds !== 'water' || manualExtra != null)
+    fail('Use o cálculo de água separado apenas quando ela for o único custo adicional.');
+  const missing = [];
+  const optional = (v, label, max) => {
+    if (v == null || v === '') { missing.push(label); return null; }
+    return integer(v, label, 0, max);
+  };
+  const litersMilli = optional(raw.litersMilli, 'volume de água', 1000000000);
+  const tariff = optional(raw.tariff, 'tarifa marginal por m³', 100000000);
+  const source = text(raw.source || '', 'a origem da tarifa de água', 250, false);
+  const date = raw.date ? day(raw.date) : null;
+  if (!source) missing.push('origem da tarifa de água');
+  if (!date) missing.push('data da tarifa de água');
+  if (date && date > today()) fail('A data da tarifa não pode ser futura.');
+  // Milésimos de litro / 1.000.000 = m³. Tarifa em centavos por m³.
+  const cost = missing.length ? null : Number((BigInt(litersMilli) * BigInt(tariff) + 500000n) / 1000000n);
+  if (cost != null) integer(cost, 'o custo de água por receita', 0, 10000000);
+  return { litersMilli, tariff, source, date, cost, state: missing.length ? 'INCOMPLETO' : 'ESTIMADO', missing, formulaVersion: 1 };
+}
+
 export function guidedRecipe(db, ctx, b) {
   const r = repository(db, ctx);
   const name = text(b.name, 'o nome do doce', 120);
@@ -96,6 +125,9 @@ export function guidedRecipe(db, ctx, b) {
     return { ingredientId: i.id, amount: integer(l.amount, 'a quantidade usada', 1, 1000000000) };
   });
   const previous = latestRecipe(r, p.id);
+  const output = recipePhysicalOutput(b.physicalOutput);
+  const water = b.journey === true ? recipeWaterEstimate(b.waterEstimate, b.extraKinds, b.extra) : null;
+  const extra = water ? water.cost : b.extra;
   const preserveEnergy =
     previous && (!previous.preparation || previous.preparation === b.preparation);
   const rec = recipe(db, ctx, {
@@ -104,10 +136,10 @@ export function guidedRecipe(db, ctx, b) {
     yield: b.yield,
     activeMinutes: b.activeMinutes,
     energy: preserveEnergy ? previous.energy : { kind: 'unknown' },
-    extra: b.journey === true ? (b.extra ?? 0) : (previous?.extra ?? 0),
+    extra: b.journey === true ? (extra ?? 0) : (previous?.extra ?? 0),
     extraComplete:
       b.journey === true
-        ? b.extraComplete === true && b.extra != null
+        ? b.extraComplete === true && extra != null
         : (previous?.extraComplete ?? false),
   });
   const energy =
@@ -122,6 +154,8 @@ export function guidedRecipe(db, ctx, b) {
   const saved = r.update('recipe', rec.id, rec.version, {
     ...rec,
     preparation: b.preparation,
+    ...(output ? { output } : {}),
+    ...(water ? { waterEstimate: water } : {}),
     instructions:
       b.instructions === undefined
         ? previous?.instructions || ''
