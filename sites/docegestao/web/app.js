@@ -209,18 +209,15 @@ function scheduleSimple(form) {
         simpleFinance: true,
       };
       form.querySelector('[data-simple-result]').innerHTML = renderSimpleResult(result, c);
-      form.querySelector('[data-action=simple-price-review]').disabled =
-        !!result.missing.length ||
-        result.intent === 'cost' ||
-        !result.selected ||
-        result.selected.economicProfit < 0;
+      form.querySelector('[data-action=simple-price-review]').disabled = !result.canApplyPrice;
       $('[data-finance-weights]').innerHTML = renderWeightChart(result, c);
       $('.finance-advice').innerHTML = simpleNext(result, c);
       const d = financeCache.get(state.me.tenant.id + '|' + c.month);
       if (d) $('[data-finance-goal-path]').innerHTML = renderGoalPath(result, d, c);
-      status.textContent = result.missing.length
-        ? 'Custo ou referências parciais · continue quando quiser'
-        : 'Simulação atualizada · catálogo preservado';
+      if (result.missing.length) status.textContent = 'Custo ou referências parciais · continue quando quiser';
+      else if (result.intent !== 'cost' && !result.canApplyPrice)
+        status.textContent = 'Para aplicar o preço, confira se ele cobre custos, trabalho e taxas na receita e no mês.';
+      else status.textContent = 'Simulação atualizada · catálogo preservado';
     } catch (e) {
       if (form.isConnected && seq === simpleSequence) {
         status.textContent = e.message;
@@ -2782,7 +2779,7 @@ document.addEventListener('click', async (ev) => {
       }
       case 'simple-price-review': {
         const s = simpleResult;
-        if (!s || s.missing.length) throw Error('Atualize e confira a simulação.');
+        if (!s?.canApplyPrice) throw Error('Atualize e confira a simulação.');
         modal(
           'Revisar novo preço',
           formStart('simple-apply') +

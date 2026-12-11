@@ -179,6 +179,8 @@ test('PREC-INT-001: multiplicador usa a receita original, não arredonda a unida
   assert.throws(() => applySimplePrice(r, {...input, expectedPrice: 1000}), /preço calculado mudou/);
   assert.equal(r.data.product[0].price, 650);
   assert.equal(applySimplePrice(r, input).price, 1001);
+  assert.equal(r.list('price-decision')[0].intent, 'multiple');
+  assert.equal(r.list('price-decision')[0].multiplierBps, 20000);
 });
 test('PREC-INT-001: multiplicador ausente ou custos ausentes não autorizam preço', () => {
   const r = fixture();
@@ -189,4 +191,24 @@ test('PREC-INT-001: multiplicador ausente ou custos ausentes não autorizam pre�
   const incomplete = simpleSimulation(fixture({'finance-settings':[]}), {productId:'p',intent:'multiple',multiplierBps:20000});
   assert.ok(incomplete.missing.length);
   assert.equal(incomplete.recommendation, null);
+});
+test('PREC-INT-001: preço com perda no mês continua simulável e não entra no catálogo', () => {
+  const r = fixture();
+  r.data.recipe[0].extra = 100;
+  r.data['finance-settings'][0].feesBps = 1;
+  for (const method of [{ intent: 'price', price: 5 }, { intent: 'multiple', multiplierBps: 10000 }]) {
+    const input = { productId: 'p', simulatedUnits: 10000, ...method };
+    const s = simpleSimulation(r, input);
+    assert.equal(s.selected.economicProfit, 0);
+    assert.equal(s.selected.monthly.economicProfit, -5);
+    assert.equal(s.canApplyPrice, false);
+    const before = JSON.stringify(r.data);
+    assert.throws(() => applySimplePrice(r, {
+      ...input, confirm: true, expectedPrice: 5, productVersion: s.productVersion,
+      recipeId: s.recipeId, recipeVersion: s.recipeVersion, settingsVersion: s.settingsVersion,
+    }), /preço seguro/);
+    assert.equal(JSON.stringify(r.data), before);
+  }
+  const viable = simpleSimulation(r, { productId: 'p', intent: 'price', price: 6, simulatedUnits: 10000 });
+  assert.equal(viable.canApplyPrice, true);
 });

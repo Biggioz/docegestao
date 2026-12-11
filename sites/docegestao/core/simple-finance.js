@@ -146,6 +146,8 @@ export function simpleSimulation(r, b) {
     (x) => x.label === (directPrice ? 'Preço escolhido' : 'Meta escolhida'),
   );
   s.selected = selected || null;
+  s.canApplyPrice = !s.missing.length && intent !== 'cost' && selected?.price > 0 &&
+    s.floorPrice != null && selected.price >= s.floorPrice;
   s.knownUnitCost = cost?.unit ?? null;
   s.variableUnitCost =
     adjusted != null && s.addedLabor != null && rec?.yield
@@ -211,7 +213,7 @@ export function applySimplePrice(r, b) {
     s.settingsVersion !== b.settingsVersion
   )
     fail('As fontes mudaram. Recalcule antes de atualizar o preço.', 409);
-  if (s.missing.length || !s.selected || s.selected.price <= 0 || s.selected.economicProfit < 0)
+  if (!s.canApplyPrice)
     fail('Complete e confira os dados antes de aplicar um preço seguro.');
   if ((b.intent === 'multiple' || b.expectedPrice != null) && b.expectedPrice !== s.selected.price)
     fail('O preço calculado mudou. Revise o novo valor antes de confirmar.', 409);
@@ -220,6 +222,8 @@ export function applySimplePrice(r, b) {
     productId: p.id,
     previousPrice: p.price,
     price: next.price,
+    intent: s.intent,
+    multiplierBps: s.multiplierBps,
     recipeId: s.recipeId,
     recipeVersion: s.recipeVersion,
     settingsVersion: s.settingsVersion,
