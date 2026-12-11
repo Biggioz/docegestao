@@ -36,7 +36,7 @@ export function guidedFlow(c, productId = '') {
         {
           label: 'Ingredientes',
           title: 'O que vai na receita?',
-          hint: 'Use ingredientes cadastrados ou adicione os que faltam.'
+          hint: 'Use ingredientes cadastrados ou adicione os que faltam.',
           content: `<div class="fields">${select('Produto', 'productId', [['', 'Novo doce'], ...state.data.product.filter((p) => p.kind !== 'resale').map((p) => [p.id, p.name])], productId)}${field('Nome do doce', 'name', p?.name || '', 'text', 'required maxlength="120" placeholder="Ex.: Brownie tradicional"')}<p class="muted small-note">Revende pronto? Use Cadastrar produto: não precisa de receita de fabricação.</p><div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<div id="guided-lines">${(rec?.lines || [{}]).map((l) => guidedLine(c, l)).join('')}</div>${c.button('Adicionar ingrediente', 'add-guided-line', '', 'small')}</div></div>`,
         },
         {
