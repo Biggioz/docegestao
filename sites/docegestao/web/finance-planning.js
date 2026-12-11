@@ -34,6 +34,17 @@ export function suggestedCosts(active) {
   ));
 }
 
+// A selection is only an in-memory navigation queue. Each record uses the normal cost form.
+export function pendingCostSelection(ids, all) {
+  const available = new Set(suggestedCosts(all.filter((x) => x.status === 'active')).map((x) => x.id));
+  return [...new Set(ids)].filter((id) => available.has(id));
+}
+export function renderCostSelection(c) {
+  const { state, button, h } = c;
+  const items = suggestedCosts((state.data['financial-cost'] || []).filter((x) => x.status === 'active'));
+  return `<fieldset class="fields" data-cost-selection><legend>Quais gastos fazem parte do seu negócio?</legend>${items.map((x) => `<label class="check"><input type="checkbox" value="${h(x.id)}"> ${h(x.name)}</label>`).join('') || '<p>Os gastos comuns já estão cadastrados.</p>'}</fieldset><div class="form-actions">${button('Outro gasto', 'financial-cost-new', 'other', 'ghost')}${items.length ? button('Continuar', 'financial-cost-choose', '', 'primary') : ''}</div>`;
+}
+
 const labels = {
   fixed: 'Fixo',
   variable: 'Variável',
@@ -77,9 +88,8 @@ export function renderCosts(c) {
     return `<article class="cost-row"><div><strong>${h(x.name)}</strong><p>${x.amount == null ? 'Valor a definir' : cash(x.amount)} ${x.facts.frequency === 'monthly' ? '/ mês previsto' : '· gasto avulso previsto'} · ${labels[x.classification]}</p><small>${x.productId ? h(state.data.product.find((p) => p.id === x.productId)?.name) : 'Sem atribuição a produto'}</small><details><summary>Como consideramos este valor</summary><p>${h(x.reason)}</p><p>Origem: ${h(x.source.evidence || 'Informação manual')}. Revisão ${x.version}. ${x.facts.includedInRecipe === 'yes' ? 'Já incluído na receita: não somar outra vez.' : x.facts.includedInRecipe === 'unknown' ? 'Falta conferir se já aparece na receita.' : 'Informado como adicional à receita.'}</p>${button('Ver histórico', 'financial-cost-history', x.id, 'small ghost')}</details></div><div class="actions">${x.status === 'active' ? `${button('Editar', 'financial-cost-edit', x.id, 'small')}${button('Registrar pagamento', 'financial-cost-pay', x.id, 'small ghost')}${button('Arquivar', 'financial-cost-archive', x.id, 'small ghost')}${!linked ? button('Lixeira', 'financial-cost-trash', x.id, 'small ghost') : '<small>Pagamento vinculado: apenas arquivar.</small>'}` : button('Restaurar', 'financial-cost-restore', x.id, 'small')}</div></article>`;
   };
   const active = all.filter((x) => x.status === 'active');
-  return `<section class="card" id="costs"><div class="section-head"><div><h2 tabindex="-1">Meus custos, organizados</h2><p class="muted">Você conta o que gasta. A gente separa e explica.</p></div>${button('+ Incluir custo', 'financial-cost-new', 'other', 'primary')}</div>
+  return `<section class="card" id="costs"><div class="section-head"><div><h2 tabindex="-1">Meus custos, organizados</h2><p class="muted">Você conta o que gasta. A gente separa e explica.</p></div>${button('+ Incluir custo', 'financial-cost-select', '', 'primary')}</div>
     ${active.map(row).join('') || empty('Quais gastos seu negócio tem?', 'Comece com uma conta ou um custo. Você não precisa saber classificar.')}
-    <details class="optional"${active.length ? '' : ' open'}><summary>Gastos comuns do negócio</summary><div class="actions">${suggestedCosts(active).map((x) => button(x.name, 'financial-cost-new', x.id, 'small')).join('')}${button('Outro gasto', 'financial-cost-new', 'other', 'small')}</div><p class="muted small-note">Escolha um gasto que você tem. Se não souber o valor, pode completar depois.</p></details>
     <details class="optional"><summary>Arquivados e lixeira (${all.length - active.length})</summary>${
       all
         .filter((x) => x.status !== 'active')
