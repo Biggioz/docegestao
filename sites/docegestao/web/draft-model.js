@@ -8,7 +8,7 @@ export function captureDraft(form, context) {
       .filter((el) => !['file', 'password', 'submit'].includes(el.type))
       .map((el) => ({ name: el.name, value: inputValue(el), checked: Boolean(el.checked) })),
     counts: Object.fromEntries(
-      ['order', 'recipe', 'purchase', 'guided', 'equipment'].map((k) => [
+      ['order', 'recipe', 'purchase', 'guided', 'equipment', 'portion'].map((k) => [
         k,
         form.querySelectorAll(k === 'equipment' ? '[data-equipment-row]' : `[data-${k}-line]`)
           .length,
