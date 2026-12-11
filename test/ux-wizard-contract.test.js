@@ -203,3 +203,23 @@ test('GAST-ADAPT-001: recipe form sends monetary inputs in cents; unknown and co
     assert.equal(read('../web/' + file), read('../sites/docegestao/web/' + file));
   }
 });
+
+test('REC-MULTI-001 e GAST-ADAPT-001: saída física e água estimada não substituem unidades comerciais nem duplicam extras', async () => {
+  const OriginalFormData = globalThis.FormData;
+  try {
+    for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+      const { kitchenInput } = await import(prefix + 'kitchen.js');
+      globalThis.FormData = class {
+        *[Symbol.iterator]() { yield* Object.entries({yield:'20',outputUnit:'g',outputAmount:'1200',extraKinds:'water',waterMode:'estimate',waterLiters:'15',waterTariff:'20',waterSource:'Conta fictícia',waterDate:'2026-11-01',extra:'99',extraComplete:'on'}); }
+      };
+      const result = kitchenInput({elements:[],querySelectorAll:()=>[]},{});
+      assert.equal(result.yield,20);
+      assert.deepEqual(result.physicalOutput,{unit:'g',amount:1200000});
+      assert.equal(result.extra,null);
+      assert.equal(result.waterEstimate.litersMilli,15000);
+      assert.equal(result.waterEstimate.tariff,2000);
+      assert.equal(result.waterEstimate.source,'Conta fictícia');
+      assert.ok(read(prefix+'guided.js').includes("label: 'Rendimento'"));
+    }
+  } finally { globalThis.FormData = OriginalFormData; }
+});
