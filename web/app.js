@@ -37,6 +37,8 @@ import {
   renderCostForm,
   renderGoalForm,
   syncCostForm,
+  renderCostSelection,
+  pendingCostSelection,
 } from './finance-planning.js';
 import { validateRuntimePayload } from './runtime.js';
 import {
@@ -523,6 +525,35 @@ function modal(name, content, context = {}) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   updateWizardReview();
+}
+// Queue lives only in this dialog and is scoped to the authenticated user and company.
+function costSelectionScope() {
+  return state.me?.tenant?.id && state.me?.user?.id
+    ? state.me.tenant.id + '|' + state.me.user.id
+    : null;
+}
+function openCostSelectionQueue(ids, scope) {
+  if (!scope || scope !== costSelectionScope() || !state.insights?.finance) return false;
+  const remaining = pendingCostSelection(ids, state.data['financial-cost'] || []);
+  if (!remaining.length) return false;
+  const [next, ...rest] = remaining;
+  modal('Incluir um custo',
+    (rest.length ? `<p class="muted">Mais ${rest.length} gasto(s) após este.</p>` : '') +
+      renderCostForm(null, next, pricingContext()),
+    { costQueue: rest, costScope: scope });
+  syncCostForm(dialog.querySelector('form'));
+  return true;
+}
+function confirmCostQueueClose() {
+  if (!Array.isArray(modalContext.costQueue)) return true;
+  const form = dialog.querySelector('form[data-form="financial-cost"]');
+  if (form?.dataset.submitting === 'true') {
+    toast('Aguarde a confirmação deste registro.');
+    return false;
+  }
+  return confirm(form?._command
+    ? 'O envio ainda não foi confirmado. Encerrar esta seleção? Confira os registros antes de tentar novamente.'
+    : 'Encerrar a seleção? Os gastos já salvos permanecem. O preenchimento atual e os demais não ficarão salvos.');
 }
 function errorForm(form, e) {
   const node = form.querySelector('.form-error');
@@ -2502,6 +2533,7 @@ document.addEventListener('click', async (ev) => {
         break;
       }
       case 'close': {
+        if (!confirmCostQueueClose()) break;
         const form = dialog.querySelector('form[data-wizard]');
         if (form && !draftKinds.includes(form.dataset.form)) {
           if (confirmUnsavedWizardClose(form)) dialog.close();
@@ -3112,6 +3144,17 @@ document.addEventListener('click', async (ev) => {
         );
         break;
       }
+      case 'financial-cost-select': {
+        if (!state.insights?.finance || !costSelectionScope()) break;
+        modal('Meus gastos', renderCostSelection({ ...pricingContext(), button }), { costSelection: true, costScope: costSelectionScope() });
+        break;
+      }
+      case 'financial-cost-choose': {
+        if (!modalContext.costSelection || modalContext.costScope !== costSelectionScope() || !dialog.contains(b)) break;
+        const ids = [...dialog.querySelectorAll('[data-cost-selection] input:checked')].map((el) => el.value);
+        if (!openCostSelectionQueue(ids, modalContext.costScope)) toast('Selecione pelo menos um gasto disponível.');
+        break;
+      }
       case 'financial-cost-new':
       case 'financial-cost-edit': {
         const cost = action === 'financial-cost-edit' ? get('financial-cost', id) : null;
@@ -3528,6 +3571,7 @@ document.addEventListener(
   true,
 );
 dialog.addEventListener('cancel', async (ev) => {
+  if (!confirmCostQueueClose()) { ev.preventDefault(); return; }
   const form = dialog.querySelector('form[data-wizard]');
   if (form && !draftKinds.includes(form.dataset.form)) {
     if (!confirmUnsavedWizardClose(form)) ev.preventDefault();
@@ -3794,6 +3838,8 @@ document.addEventListener('submit', async (ev) => {
         );
         break;
       case 'financial-cost':
+        if (Array.isArray(submittedContext.costQueue) && (!form.isConnected || submittedContext.costScope !== costSelectionScope() || !state.insights?.finance))
+          throw new Error('A empresa ou a sessão mudou. Abra o cadastro novamente.');
         await send(
           submittedContext.id ? `/finance/costs/${submittedContext.id}` : '/finance/costs',
           {
@@ -4182,6 +4228,20 @@ document.addEventListener('submit', async (ev) => {
         done = false;
     }
     if (done) {
+      if (kind === 'financial-cost' && Array.isArray(submittedContext.costQueue)) {
+        const sameDialog = form.isConnected && dialog.open && modalContext.costQueue === submittedContext.costQueue;
+        if (!sameDialog || submittedContext.costScope !== costSelectionScope()) return;
+        currentFlow = null;
+        dialog.close();
+        try { await refresh(); } catch (e) {
+          toast('Gasto salvo. Não foi possível atualizar a lista; consulte os registros antes de continuar.');
+          return;
+        }
+        if (!dialog.open && route === 'finance' && submittedContext.costScope === costSelectionScope())
+          openCostSelectionQueue(submittedContext.costQueue, submittedContext.costScope);
+        toast('Gasto salvo.');
+        return;
+      }
       clearTimeout(draftTimer);
       if (submittedFlow) drafts.delete(draftKey(submittedFlow));
       currentFlow = null;
