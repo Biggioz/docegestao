@@ -45,3 +45,8 @@ jobs:
           cp .openai/hosting.example.json .openai/hosting.json
           npm run build
           npm test
+          cmp core/finance.js ../../src/finance.js
+          cmp core/simple-finance.js ../../src/simple-finance.js
+          ln -s sites/docegestao/node_modules ../../node_modules
+          cd ../..
+          node --test test/simple-finance.test.js
