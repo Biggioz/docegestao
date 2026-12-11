@@ -25,3 +25,20 @@ test('vínculos aditivos preservam receita, rejeitam conflito e isolam empresas'
     assert.equal(r.list('payment').length,0);
   } finally { db.close(); fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('rendimento físico e estimativa de água preservam unidades e origem; custo não duplica', async () => {
+  const {recipePhysicalOutput,recipeWaterEstimate} = await import('../src/guided.js');
+  assert.deepEqual(recipePhysicalOutput({unit:'g',amount:1200000}),{unit:'g',amount:1200000});
+  assert.deepEqual(recipePhysicalOutput({unit:'ml',amount:250000}),{unit:'ml',amount:250000});
+  assert.equal(recipePhysicalOutput(null),null);
+  assert.throws(()=>recipePhysicalOutput({unit:'un',amount:1}));
+  assert.throws(()=>recipePhysicalOutput({unit:'g',amount:0}));
+  const raw={litersMilli:15000,tariff:2000,source:'Conta fictícia',date:'2026-11-01'};
+  const w=recipeWaterEstimate(raw,'water',null);
+  assert.equal(w.cost,30);
+  assert.equal(w.state,'ESTIMADO');
+  assert.equal(recipeWaterEstimate({...raw,source:''},'water',null).cost,null);
+  assert.equal(recipeWaterEstimate({...raw,litersMilli:0},'water',null).cost,0);
+  assert.throws(()=>recipeWaterEstimate(raw,'water',30),/único custo adicional/);
+  assert.throws(()=>recipeWaterEstimate(raw,'water,cleaning',null),/único custo adicional/);
+});
