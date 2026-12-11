@@ -14,6 +14,26 @@ export const costKinds = [
   ['owner', 'Retirada para mim'],
   ['other', 'Outro gasto'],
 ];
+// GAST-ADAPT-001: shortcuts to the existing cost register; never create a fact on selection.
+export const commonCostSuggestions = [
+  { id: 'electricity', kind: 'energy', name: 'Energia elétrica' },
+  { id: 'gas', kind: 'energy', name: 'Gás' },
+  { id: 'water-bill', kind: 'water', name: 'Água' },
+  { id: 'rent-bill', kind: 'rent', name: 'Aluguel' },
+  { id: 'internet', kind: 'subscription', name: 'Internet' },
+  { id: 'accounting', kind: 'subscription', name: 'Contador' },
+  { id: 'employee-pay', kind: 'employee', name: 'Mão de obra' },
+  { id: 'cleaning', kind: 'other', name: 'Limpeza' },
+  { id: 'transport', kind: 'other', name: 'Transporte' },
+  { id: 'maintenance', kind: 'other', name: 'Manutenção' },
+];
+const normalizeCostName = (name) => String(name ?? '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function suggestedCosts(active) {
+  return commonCostSuggestions.filter((suggestion) => !active.some(
+    (x) => x.facts?.kind === suggestion.kind && normalizeCostName(x.name) === normalizeCostName(suggestion.name),
+  ));
+}
+
 const labels = {
   fixed: 'Fixo',
   variable: 'Variável',
@@ -54,12 +74,12 @@ export function renderCosts(c) {
   const all = state.data['financial-cost'] || [];
   const row = (x) => {
     const linked = state.data.expense?.some((e) => e.costId === x.id);
-    return `<article class="cost-row"><div><strong>${h(x.name)}</strong><p>${cash(x.amount)} ${x.facts.frequency === 'monthly' ? '/ mês previsto' : '· gasto avulso previsto'} · ${labels[x.classification]}</p><small>${x.productId ? h(state.data.product.find((p) => p.id === x.productId)?.name) : 'Sem atribuição a produto'}</small><details><summary>Como consideramos este valor</summary><p>${h(x.reason)}</p><p>Origem: ${h(x.source.evidence || 'Informação manual')}. Revisão ${x.version}. ${x.facts.includedInRecipe === 'yes' ? 'Já incluído na receita: não somar outra vez.' : x.facts.includedInRecipe === 'unknown' ? 'Falta conferir se já aparece na receita.' : 'Informado como adicional à receita.'}</p>${button('Ver histórico', 'financial-cost-history', x.id, 'small ghost')}</details></div><div class="actions">${x.status === 'active' ? `${button('Editar', 'financial-cost-edit', x.id, 'small')}${button('Registrar pagamento', 'financial-cost-pay', x.id, 'small ghost')}${button('Arquivar', 'financial-cost-archive', x.id, 'small ghost')}${!linked ? button('Lixeira', 'financial-cost-trash', x.id, 'small ghost') : '<small>Pagamento vinculado: apenas arquivar.</small>'}` : button('Restaurar', 'financial-cost-restore', x.id, 'small')}</div></article>`;
+    return `<article class="cost-row"><div><strong>${h(x.name)}</strong><p>${x.amount == null ? 'Valor a definir' : cash(x.amount)} ${x.facts.frequency === 'monthly' ? '/ mês previsto' : '· gasto avulso previsto'} · ${labels[x.classification]}</p><small>${x.productId ? h(state.data.product.find((p) => p.id === x.productId)?.name) : 'Sem atribuição a produto'}</small><details><summary>Como consideramos este valor</summary><p>${h(x.reason)}</p><p>Origem: ${h(x.source.evidence || 'Informação manual')}. Revisão ${x.version}. ${x.facts.includedInRecipe === 'yes' ? 'Já incluído na receita: não somar outra vez.' : x.facts.includedInRecipe === 'unknown' ? 'Falta conferir se já aparece na receita.' : 'Informado como adicional à receita.'}</p>${button('Ver histórico', 'financial-cost-history', x.id, 'small ghost')}</details></div><div class="actions">${x.status === 'active' ? `${button('Editar', 'financial-cost-edit', x.id, 'small')}${button('Registrar pagamento', 'financial-cost-pay', x.id, 'small ghost')}${button('Arquivar', 'financial-cost-archive', x.id, 'small ghost')}${!linked ? button('Lixeira', 'financial-cost-trash', x.id, 'small ghost') : '<small>Pagamento vinculado: apenas arquivar.</small>'}` : button('Restaurar', 'financial-cost-restore', x.id, 'small')}</div></article>`;
   };
   const active = all.filter((x) => x.status === 'active');
   return `<section class="card" id="costs"><div class="section-head"><div><h2 tabindex="-1">Meus custos, organizados</h2><p class="muted">Você conta o que gasta. A gente separa e explica.</p></div>${button('+ Incluir custo', 'financial-cost-new', 'other', 'primary')}</div>
     ${active.map(row).join('') || empty('Quais gastos seu negócio tem?', 'Comece com uma conta ou um custo. Você não precisa saber classificar.')}
-    <details class="optional"><summary>Incluir um controle quando precisar</summary><div class="actions">${button('Conta recorrente', 'financial-cost-new', 'subscription', 'small')}${button('Energia ou gás', 'financial-cost-new', 'energy', 'small')}${button('Alguém trabalha comigo', 'financial-cost-new', 'employee', 'small')}${button('Equipamento / investimento', 'financial-cost-new', 'equipment', 'small')}${button('Custo por produção ou venda', 'financial-cost-new', 'service', 'small')}</div></details>
+    <details class="optional"${active.length ? '' : ' open'}><summary>Gastos comuns do negócio</summary><div class="actions">${suggestedCosts(active).map((x) => button(x.name, 'financial-cost-new', x.id, 'small')).join('')}${button('Outro gasto', 'financial-cost-new', 'other', 'small')}</div><p class="muted small-note">Escolha um gasto que você tem. Se não souber o valor, pode completar depois.</p></details>
     <details class="optional"><summary>Arquivados e lixeira (${all.length - active.length})</summary>${
       all
         .filter((x) => x.status !== 'active')
@@ -72,9 +92,11 @@ export function renderCosts(c) {
 export function renderCostForm(x, kind, c) {
   const { state, field, select, formStart, formEnd } = c;
   const f = x?.facts;
+  const suggestion = !x && commonCostSuggestions.find((item) => item.id === kind);
+  if (suggestion) kind = suggestion.kind;
   return (
     formStart('financial-cost') +
-    `<div class="fields">${field('Como você chama esse gasto?', 'name', x?.name || '', 'text', 'required maxlength="120"')}${select('O que você paga?', 'kind', costKinds, f?.kind || kind)}${field('Valor da conta / gasto (R$) · pode informar depois', 'amount', moneyValue(x?.amount), 'number', 'min="0" max="1000000" step="0.01"')}${select(
+    `<div class="fields">${field('Como você chama esse gasto?', 'name', x?.name || suggestion?.name || '', 'text', 'required maxlength="120"')}${select('O que você paga?', 'kind', costKinds, f?.kind || kind)}${field('Valor da conta / gasto (R$) · pode informar depois', 'amount', moneyValue(x?.amount), 'number', 'min="0" max="1000000" step="0.01"')}${select(
       'Esse gasto chega todo mês?',
       'frequency',
       [
