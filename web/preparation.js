@@ -208,6 +208,9 @@ export function syncPreparation(form, c) {
   form.querySelector('[data-action=prep-none]')?.setAttribute('aria-pressed', String(none));
   const extras = form.elements.extraKinds?.value || '';
   toggle('[data-extra-fields]', !!extras && extras !== 'none');
+  const hasOutput = !!form.elements.outputUnit?.value;
+  toggle('[data-output-amount]', hasOutput);
+  if (form.elements.outputAmount) form.elements.outputAmount.required = hasOutput;
   const waterOnly = extras === 'water';
   const waterEstimated = waterOnly && form.elements.waterMode?.value === 'estimate';
   toggle('[data-water-mode]', waterOnly);
