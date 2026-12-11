@@ -1,3 +1,4 @@
+import { portionScenarios } from './recipe-composition.js';
 import { ratio } from './domain.js';
 import { financeSettings, saveFinanceSettings } from './simple-finance.js';
 import { integer, fail } from './security.js';
@@ -42,6 +43,7 @@ export function preparationSummary(out) {
     unit: ratio(total, 1, rec.yield),
     yield: rec.yield,
     output: rec.output || null,
+    portions: portionScenarios(rec.portionScenarios, rec.output || {unit:'un',amount:rec.yield*1000},total,missing.length?'INCOMPLETO':estimated?'ESTIMADO':'MEDIDO'),
     state: missing.length ? 'partial' : estimated ? 'estimated' : 'confirmed',
     missing,
     rows: [
