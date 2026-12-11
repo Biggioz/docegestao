@@ -332,7 +332,8 @@ export function produce(db, ctx, b) {
       energy,
       extra: rec.extra * batches,
       total: totalCost,
-      state: rec.energy.cost == null || !rec.extraComplete ? 'INCOMPLETO' : rec.energy.state,
+      state: rec.energy.cost == null || !rec.extraComplete || rec.waterEstimate?.state === 'INCOMPLETO' ? 'INCOMPLETO' : rec.waterEstimate?.state === 'ESTIMADO' ? 'ESTIMADO' : rec.energy.state,
+      ...(rec.waterEstimate ? { waterEstimate: rec.waterEstimate } : {}),
     },
     completedAt: new Date().toISOString(),
   });
