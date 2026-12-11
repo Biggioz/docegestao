@@ -79,3 +79,27 @@ export function sharedDemand(lines, availability) {
       remaining: Number(available > item.amount ? available - item.amount : 0n) };
   });
 }
+
+/** A named scenario is a calculation, not a product link or a stock reservation. */
+export function portionScenarios(raw, output, knownCost, state) {
+  if (raw == null) return { items: [], balance: null };
+  if (!Array.isArray(raw) || raw.length > 50) fail('Inclua até 50 cenários de porção.');
+  const items = raw.map((line) => {
+    if (!line || typeof line.name !== 'string' || line.name.length > 120) fail('Confira o nome do cenário.');
+    const name = line.name.trim();
+    const unit = line.unit;
+    if (!units.has(unit)) fail('Confira a unidade da porção.');
+    const amount = line.amount == null ? null : positive(line.amount);
+    const quantity = line.quantity == null ? null : integer(line.quantity, 'as unidades planejadas', 1, 1000000);
+    if (!name && amount == null && quantity == null) return null;
+    const compatible = amount != null && unit === output.unit && output.amount != null;
+    const cost = compatible && Number.isSafeInteger(knownCost) && knownCost >= 0 && knownCost <= 100000000
+      ? compositionCost([{ recipeId:'scenario',amount,unit }], () => ({id:'scenario',version:1,outputAmount:output.amount,outputUnit:output.unit,ownCost:knownCost,state})).knownCost
+      : null;
+    return { name, unit, amount, quantity, knownCost:cost, state:cost == null || !name ? 'INCOMPLETO' : state,
+      missing: !name ? 'Nome do cenário' : amount == null ? 'Quantidade por produto' : !compatible ? 'Unidade incompatível com o rendimento' : cost == null ? 'Custo não disponível' : null };
+  }).filter(Boolean);
+  const balance = items.length && items.every(x=>x.name && x.amount != null && x.quantity != null && x.unit === output.unit)
+    ? sharedDemand(items.map(x=>({recipeId:'scenario',amount:x.amount,unit:x.unit,quantity:x.quantity})),()=>({amount:output.amount,unit:output.unit}))[0] : null;
+  return {items,balance};
+}
