@@ -1489,6 +1489,7 @@ function updateWizardReview() {
             .catch((e) => {
               if (form.isConnected && seq === kitchenPreviewSeq) {
                 summary.innerHTML = '<h3>Resumo de custo</h3><p>' + h(e.message) + '</p>';
+                if (portion) portion.innerHTML = '<p class="small-note">Confira os dados: ' + h(e.message) + '</p>';
                 summary.removeAttribute('aria-busy');
               }
             }),
@@ -1565,6 +1566,8 @@ function updateWizardReview() {
   } catch (e) {
     review.innerHTML =
       '<p class="notice">Confira os campos numéricos antes de continuar. Corrija os dados nesta tela; o registro ainda não foi confirmado.</p>';
+    const portion = form.querySelector('[data-portion-summary]');
+    if (portion) portion.innerHTML = '<p class="small-note">Confira os campos para atualizar os formatos.</p>';
     const live = form.querySelector('[data-live-summary]');
     if (live) {
       ++kitchenPreviewSeq;
