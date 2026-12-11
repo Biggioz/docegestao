@@ -37,7 +37,7 @@ export function guidedFlow(c, productId = '') {
           label: 'Ingredientes',
           title: 'O que vai na receita?',
           hint: 'Use ingredientes cadastrados ou adicione os que faltam.',
-          content: `<div class="fields">${select('Produto', 'productId', [['', 'Novo doce'], ...state.data.product.filter((p) => p.kind !== 'resale').map((p) => [p.id, p.name])], productId)}${field('Nome do doce', 'name', p?.name || '', 'text', 'required maxlength="120" placeholder="Ex.: Brownie tradicional"')}<p class="muted small-note">Revende pronto? Use Cadastrar produto: não precisa de receita de fabricação.</p><div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<div id="guided-lines">${(rec?.lines || [{}]).map((l) => guidedLine(c, l)).join('')}</div>${c.button('Adicionar ingrediente', 'add-guided-line', '', 'small')}</div></div>`,
+          content: `<div class="fields">${select('Produto', 'productId', [['', 'Novo doce'], ...state.data.product.filter((p) => p.kind !== 'resale').map((p) => [p.id, p.name])], productId)}${field('Nome do doce', 'name', p?.name || '', 'text', 'required maxlength="120" placeholder="Ex.: Brownie tradicional"')}<p class="muted small-note">Revende pronto? Use Cadastrar produto: não precisa de receita de fabricação.</p><div class="fields"><div id="guided-lines">${(rec?.lines || [{}]).map((l) => guidedLine(c, l)).join('')}</div>${c.button('Adicionar ingrediente', 'add-guided-line', '', 'small')}</div></div>`,
         },
         {
           label: 'Preparo e custos',
@@ -53,6 +53,12 @@ export function guidedFlow(c, productId = '') {
             ],
             rec?.preparation || 'baked',
           )}</div>` + kitchenForm(c, rec),
+        },
+        {
+          label: 'Rendimento',
+          title: 'Quanto rende?',
+          hint: 'Informe as unidades comerciais. Se souber, registre também o peso ou volume pronto, sem conversões automáticas.',
+          content: `<div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<details class="optional"${rec?.output ? ' open' : ''}><summary>Peso ou volume da receita pronta</summary>${select('Unidade', 'outputUnit', [['', 'Não informar'], ['g', 'Gramas'], ['ml', 'Mililitros']], rec?.output?.unit || '')}${field('Quantidade pronta na unidade escolhida', 'outputAmount', rec?.output?.amount == null ? '' : rec.output.amount / 1000, 'number', 'min="0.001" max="1000000" step="0.001"')}<small>Esta medida é a receita inteira, não o peso de cada doce.</small></details></div>`,
         },
         {
           label: 'Resultado',
