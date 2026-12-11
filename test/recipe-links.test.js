@@ -49,11 +49,14 @@ test('rascunho aceita campos novos de rendimento e água e mantém isolamento', 
   const db=database(dir);
   try {
     for(const id of ['a','b']) db.prepare('INSERT INTO tenants(id,name) VALUES(?,?)').run(id,id);
+    db.prepare('INSERT INTO users(id,email,name,password,created_at) VALUES(?,?,?,?,?)').run('test','test@example.invalid','Teste','unused','2026-11-01');
+    db.prepare('INSERT INTO memberships(tenant_id,user_id,role) VALUES(?,?,?)').run('a','test','owner');
     const ctx={tenantId:'a',userId:'test'};
-    const values=Object.entries({yield:'20',outputUnit:'g',outputAmount:'1200',extraKinds:'water',waterMode:'estimate',waterLiters:'15',waterTariff:'20',waterSource:'Conta fictícia',waterDate:'2026-11-01'}).map(([name,value])=>({name,value,checked:false}));
-    const d=saveDraft(db,ctx,'guided-recipe:new',{kind:'guided-recipe',version:0,data:{values,context:{},counts:{},step:2}});
+    const values=Object.entries({yield:'20',outputUnit:'g',outputAmount:'1200',extraKinds:'water',waterMode:'estimate',waterLiters:'15',waterTariff:'20',waterSource:'Conta fictícia',waterDate:'2026-11-01',portionName:'Brownie 60 g',portionUnit:'g',portionAmount:'60',portionQty:'10'}).map(([name,value])=>({name,value,checked:false}));
+    const d=saveDraft(db,ctx,'guided-recipe:new',{kind:'guided-recipe',version:0,data:{values,context:{},counts:{portion:1},step:3}});
     assert.deepEqual(d.data.values,values);
-    assert.equal(getDraft(db,ctx,d.key).data.step,2);
+    assert.equal(getDraft(db,ctx,d.key).data.step,3);
+    assert.equal(d.data.counts.portion,1);
     assert.throws(()=>getDraft(db,{tenantId:'b',userId:'test'},d.key),/não encontrado/);
     assert.throws(()=>getDraft(db,{tenantId:'a',userId:'other'},d.key),/não encontrado/);
   } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
@@ -73,4 +76,53 @@ test('cenários de porção calculam vários tamanhos e saldo compartilhado sem 
   assert.equal(invalid.items[0].knownCost,null);
   assert.equal(invalid.balance,null);
   assert.equal(portionScenarios(rows,{unit:'g',amount:1200000},3600,'INCOMPLETO').items[0].state,'INCOMPLETO');
+});
+
+test('receita guiada: prévia sem fatos, rendimento e porções persistidos, água entra uma vez no custo e mantém estimativa na produção', async () => {
+  const {guidedRecipe}=await import('../src/guided.js');
+  const {produce,costRecipe}=await import('../src/operations.js');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rec-integration-'));
+  const db=database(dir);
+  try {
+    db.prepare('INSERT INTO tenants(id,name) VALUES(?,?)').run('a','Teste');
+    const ctx={tenantId:'a',userId:'test'}, r=repository(db,ctx);
+    const p=r.create('product',{name:'Brownie',price:null,kind:'manufactured',desiredMarginBps:3000});
+    r.create('finance-settings',{mode:'direct',hourlyTarget:0,feesBps:0,defaultMarginBps:3000});
+    const input={journey:true,productId:p.id,productVersion:p.version,name:p.name,preparation:'cold',
+      yield:20,physicalOutput:{unit:'g',amount:1200000},activeMinutes:0,noHeating:true,equipmentUses:[],
+      extraKinds:'water',extra:null,extraComplete:true,includedLabor:0,costsReviewed:true,
+      waterEstimate:{litersMilli:15000,tariff:2000,source:'Conta fictícia',date:'2026-11-01'},
+      portions:[{name:'Brownie 60 g',unit:'g',amount:60000,quantity:10},{name:'Brownie 80 g',unit:'g',amount:80000,quantity:5}],
+      lines:[{name:'Chocolate',unit:'g',amount:100000,reference:{amount:100000,total:3600,date:'2026-11-01'}}]};
+    const rollback={};
+    let preview;
+    try { transaction(db,()=>{preview=guidedRecipe(db,ctx,input);throw rollback;}); }
+    catch(e){if(e!==rollback)throw e;}
+    assert.equal(r.list('recipe').length,0);
+    assert.equal(r.list('ingredient').length,0);
+    assert.equal(r.list('price-reference').length,0);
+    assert.equal(r.list('product').length,1);
+    assert.equal(preview.cost.total,3630);
+    const saved=transaction(db,()=>guidedRecipe(db,ctx,input));
+    assert.equal(saved.recipe.extra,30);
+    assert.equal(saved.recipe.waterEstimate.state,'ESTIMADO');
+    assert.equal(saved.cost.total,3630);
+    assert.equal(saved.cost.state,'ESTIMADO');
+    assert.equal(saved.recipe.output.amount,1200000);
+    assert.equal(saved.recipe.yield,20);
+    assert.equal(saved.recipe.portionScenarios.length,2);
+    assert.deepEqual(saved.preparationSummary.portions.items.map(x=>x.knownCost),[182,242]);
+    assert.equal(saved.preparationSummary.portions.balance.remaining,200000);
+    assert.equal(r.list('product-composition').length,0);
+    assert.equal(r.list('production').length,0);
+    assert.equal(r.get('product',p.id).price,null);
+    const ingredient=r.list('ingredient')[0];
+    r.create('lot',{ingredientId:ingredient.id,amount:100000,initialAmount:100000,cost:3600,expires:'2099-12-31',status:'available'});
+    assert.equal(costRecipe(r,saved.recipe).total,3630);
+    const run=transaction(db,()=>produce(db,ctx,{recipeId:saved.recipe.id,batches:1,output:20,expires:'2099-12-31'}));
+    assert.equal(run.costSnapshot.total,3630);
+    assert.equal(run.costSnapshot.state,'ESTIMADO');
+    assert.equal(run.costSnapshot.waterEstimate.cost,30);
+    assert.equal(r.list('finished')[0].amount,20);
+  } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
