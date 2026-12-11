@@ -51,7 +51,7 @@ function payload(db, ctx, b) {
       (
         fields[b.kind] +
         (b.kind === 'guided-recipe'
-          ? ' equipmentSnapshot equipmentVersion equipmentEdited estimateMode profileId powerSource fuelKind timeOrigin tariffSource tariffDate measured sharedParts sharedPosition shareEvidence extraKinds materialIngredientId hourMode hourValue hourMonthly hourHours'
+          ? ' equipmentSnapshot equipmentVersion equipmentEdited estimateMode profileId powerSource fuelKind timeOrigin tariffSource tariffDate measured sharedParts sharedPosition shareEvidence extraKinds materialIngredientId hourMode hourValue hourMonthly hourHours outputUnit outputAmount waterMode waterLiters waterTariff waterSource waterDate'
           : '')
       ).split(' '),
     ),
