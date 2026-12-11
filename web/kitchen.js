@@ -24,10 +24,10 @@ export function kitchenInput(form, context) {
         ? null
         : (num(b.activeHours, 60) || 0) + (num(b.activeMinutes) || 0),
     noHeating: b.noHeating === 'on',
-    extra: num(b.extra),
-    extraComplete: b.extraComplete === 'on',
+    extra: b.extraKinds === 'none' ? 0 : b.extraKinds ? num(b.extra, 100) : null,
+    extraComplete: b.extraKinds === 'none' || (!!b.extraKinds && b.extraComplete === 'on'),
     extraDescription: b.extraDescription,
-    includedLabor: num(b.includedLabor),
+    includedLabor: num(b.includedLabor, 100),
     costsReviewed: b.costsReviewed === 'on',
     equipmentUses: [...form.querySelectorAll('[data-equipment-row]')].map((row) => {
       if (row.dataset.minimal) return equipmentInput(row);
