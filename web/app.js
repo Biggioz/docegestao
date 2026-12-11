@@ -5,7 +5,7 @@ import {
   importedDrafts,
   refreshSheetHistory,
 } from './sheet-import.js';
-import { equipmentRow, kitchenInput, kitchenSummary } from './kitchen.js';
+import { equipmentRow, kitchenInput, kitchenSummary, portionSummary } from './kitchen.js';
 import {
   installNumberInputs,
   formValues,
@@ -66,7 +66,7 @@ import {
   personaImage,
 } from './assistant.js';
 import { prepareContacts, parseVCard } from './contacts.js';
-import { guidedFlow, guidedLine } from './guided.js';
+import { guidedFlow, guidedLine, portionLine } from './guided.js';
 import { syncPreparation, devices } from './preparation.js';
 import { draftKinds, captureDraft, applyDraftValues } from './draft-model.js';
 import { fieldState } from './field-engine.js';
@@ -1434,6 +1434,8 @@ function updateWizardReview() {
       const seq = ++kitchenPreviewSeq;
       clearTimeout(kitchenPreviewTimer);
       const summary = form.querySelector('[data-live-summary]');
+      const portion = form.querySelector('[data-portion-summary]');
+      if (portion) portion.innerHTML = '<p class="muted small-note">Calculando cenários…</p>';
       const body = kitchenInput(form, modalContext);
       if (
         !body.name ||
@@ -1444,6 +1446,7 @@ function updateWizardReview() {
         if (summary)
           summary.innerHTML =
             '<h3>Resumo de custo</h3><p>Complete os ingredientes e o rendimento para calcular.</p>';
+        if (portion) portion.innerHTML = '<p class="muted small-note">Complete o rendimento e os ingredientes para calcular.</p>';
         return;
       }
       if (summary) summary.setAttribute('aria-busy', 'true');
@@ -1453,6 +1456,8 @@ function updateWizardReview() {
             .then((out) => {
               if (!form.isConnected || seq !== kitchenPreviewSeq) return;
               summary.innerHTML = kitchenSummary(out, pricingContext());
+              const portion = form.querySelector('[data-portion-summary]');
+              if (portion) portion.innerHTML = portionSummary(out, pricingContext());
               summary.removeAttribute('aria-busy');
               review.innerHTML =
                 '<div class="prep-next"><h3>Confira e salve</h3><p>Ingredientes, trabalho e preparo estão no resumo. Salvar cria uma versão da receita; não produz nem altera seu preço.</p><p>Depois de salvar, você poderá definir o preço do produto.</p></div>';
@@ -1780,6 +1785,7 @@ async function openFlow(flow, forcedKey) {
       );
       const renderers = {
         guided: () => guidedLine(flowContext()),
+        portion: () => portionLine(flowContext(), {}, form.elements.outputUnit?.value || 'un'),
         order: orderLine,
         recipe: recipeLine,
         purchase: purchaseLine,
@@ -2395,6 +2401,16 @@ document.addEventListener('click', async (ev) => {
               ? 'Produto arquivado. Histórico preservado.'
               : 'Produto movido para a lixeira.',
         );
+        break;
+      }
+      case 'add-portion-line': {
+        const form = b.closest('form');
+        const rows = form?.querySelector('#portion-lines');
+        if (!rows || rows.children.length >= 50) throw Error('Limite de 50 formatos nesta simulação.');
+        rows.insertAdjacentHTML('beforeend', portionLine(flowContext(), {}, form.elements.outputUnit?.value || 'un'));
+        refreshNumbers(form);
+        stashDraft();
+        updateWizardReview();
         break;
       }
       case 'add-guided-line':
