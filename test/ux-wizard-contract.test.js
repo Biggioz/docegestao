@@ -223,3 +223,24 @@ test('REC-MULTI-001 e GAST-ADAPT-001: saída física e água estimada não subst
     }
   } finally { globalThis.FormData = OriginalFormData; }
 });
+
+test('REC-MULTI-001: cinco etapas, formatos simulados e rascunho usam o mesmo formulário', async () => {
+  for(const prefix of ['../web/','../sites/docegestao/web/']){
+    const {guidedFlow,portionLine}=await import(prefix+'guided.js');
+    const {numericSpec}=await import(prefix+'number-inputs.js');
+    const c={state:{data:{recipe:[],product:[],ingredient:[],equipment:[]},me:{}},get:()=>undefined,h:String,
+      field:(label,name)=>'<input name="'+name+'">',select:(label,name)=>'<select name="'+name+'"></select>',check:()=>'',button:(label,action)=>'<button data-action="'+action+'">'+label+'</button>',cash:String,
+      wizardForm:(kind,steps)=>steps.map(x=>x.label).join('|')};
+    const flow=guidedFlow(c);
+    assert.equal(flow.content,'Ingredientes|Preparo e custos|Rendimento|Produtos|Resultado');
+    assert.match(portionLine(c),/data-portion-line/);
+    assert.match(portionLine(c),/portionAmount/);
+    assert.equal(numericSpec('Quantidade pronta','outputAmount','0.001').unit,'');
+    const app=read(prefix+'app.js');
+    assert.ok(app.includes('portion: () => portionLine'));
+    assert.ok(app.includes("case 'add-portion-line':"));
+    assert.ok(read(prefix+'draft-model.js').includes("'equipment', 'portion'"));
+  }
+  for(const file of ['guided.js','kitchen.js','preparation.js','number-inputs.js','draft-model.js'])
+    assert.equal(read('../web/'+file),read('../sites/docegestao/web/'+file));
+});
