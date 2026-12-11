@@ -42,3 +42,19 @@ test('rendimento físico e estimativa de água preservam unidades e origem; cust
   assert.throws(()=>recipeWaterEstimate(raw,'water',30),/único custo adicional/);
   assert.throws(()=>recipeWaterEstimate(raw,'water,cleaning',null),/único custo adicional/);
 });
+
+test('rascunho aceita campos novos de rendimento e água e mantém isolamento', async () => {
+  const {saveDraft,getDraft} = await import('../src/drafts.js');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rec-draft-'));
+  const db=database(dir);
+  try {
+    for(const id of ['a','b']) db.prepare('INSERT INTO tenants(id,name) VALUES(?,?)').run(id,id);
+    const ctx={tenantId:'a',userId:'test'};
+    const values=Object.entries({yield:'20',outputUnit:'g',outputAmount:'1200',extraKinds:'water',waterMode:'estimate',waterLiters:'15',waterTariff:'20',waterSource:'Conta fictícia',waterDate:'2026-11-01'}).map(([name,value])=>({name,value,checked:false}));
+    const d=saveDraft(db,ctx,'guided-recipe:new',{kind:'guided-recipe',version:0,data:{values,context:{},counts:{},step:2}});
+    assert.deepEqual(d.data.values,values);
+    assert.equal(getDraft(db,ctx,d.key).data.step,2);
+    assert.throws(()=>getDraft(db,{tenantId:'b',userId:'test'},d.key),/não encontrado/);
+    assert.throws(()=>getDraft(db,{tenantId:'a',userId:'other'},d.key),/não encontrado/);
+  } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
+});
