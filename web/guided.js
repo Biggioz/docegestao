@@ -58,7 +58,7 @@ export function guidedFlow(c, productId = '') {
           label: 'Rendimento',
           title: 'Quanto rende?',
           hint: 'Informe as unidades comerciais. Se souber, registre também o peso ou volume pronto, sem conversões automáticas.',
-          content: `<div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<details class="optional"${rec?.output ? ' open' : ''}><summary>Peso ou volume da receita pronta</summary>${select('Unidade', 'outputUnit', [['', 'Não informar'], ['g', 'Gramas'], ['ml', 'Mililitros']], rec?.output?.unit || '')}${field('Quantidade pronta na unidade escolhida', 'outputAmount', rec?.output?.amount == null ? '' : rec.output.amount / 1000, 'number', 'min="0.001" max="1000000" step="0.001"')}<small>Esta medida é a receita inteira, não o peso de cada doce.</small></details></div>`,
+          content: `<div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<details class="optional"${rec?.output ? ' open' : ''}><summary>Peso ou volume da receita pronta</summary>${select('Unidade', 'outputUnit', [['', 'Não informar'], ['g', 'Gramas'], ['ml', 'Mililitros']], rec?.output?.unit || '')}<div data-output-amount ${rec?.output ? '' : 'hidden'}>${field('Quantidade pronta na unidade escolhida', 'outputAmount', rec?.output?.amount == null ? '' : rec.output.amount / 1000, 'number', 'min="0.001" max="1000000" step="0.001"')}</div><small>Esta medida é a receita inteira, não o peso de cada doce.</small></details></div>`,
         },
         {
           label: 'Resultado',
