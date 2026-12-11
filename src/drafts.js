@@ -51,7 +51,7 @@ function payload(db, ctx, b) {
       (
         fields[b.kind] +
         (b.kind === 'guided-recipe'
-          ? ' equipmentSnapshot equipmentVersion equipmentEdited estimateMode profileId powerSource fuelKind timeOrigin tariffSource tariffDate measured sharedParts sharedPosition shareEvidence extraKinds materialIngredientId hourMode hourValue hourMonthly hourHours outputUnit outputAmount waterMode waterLiters waterTariff waterSource waterDate'
+          ? ' equipmentSnapshot equipmentVersion equipmentEdited estimateMode profileId powerSource fuelKind timeOrigin tariffSource tariffDate measured sharedParts sharedPosition shareEvidence extraKinds materialIngredientId hourMode hourValue hourMonthly hourHours outputUnit outputAmount waterMode waterLiters waterTariff waterSource waterDate portionName portionUnit portionAmount portionQty'
           : '')
       ).split(' '),
     ),
@@ -91,7 +91,7 @@ function payload(db, ctx, b) {
   if (source.source)
     context.source = ['XML', 'manual'].includes(source.source) ? source.source : 'manual';
   const counts = {};
-  for (const k of ['order', 'recipe', 'purchase', 'guided', 'equipment'])
+  for (const k of ['order', 'recipe', 'purchase', 'guided', 'equipment', 'portion'])
     counts[k] = integer(d.counts?.[k] ?? 0, 'as linhas', 0, 200);
   return {
     data: {
