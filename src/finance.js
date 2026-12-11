@@ -36,7 +36,7 @@ export const marketEvidence = [
   },
 ];
 
-export function pricingSimulation(r, b) {
+export function pricingSimulation(r, b, { costMultiplierBps = null } = {}) {
   const product = b.productId ? r.get('product', b.productId) : null;
   const rec = product ? latestRecipe(r, product.id) : null;
   const reference = rec ? costRecipe(r, rec) : null;
@@ -71,7 +71,7 @@ export function pricingSimulation(r, b) {
   const includedLabor = optional(b.includedLabor, 'a remuneração já incluída na receita');
   if (batchCost != null && includedLabor != null && includedLabor > batchCost)
     fail('O trabalho já incluído não pode superar o custo da receita.');
-  const price = optional(b.price ?? product?.price, 'o preço simulado', 10000000);
+  let price = optional(b.price ?? product?.price, 'o preço simulado', 10000000);
   const missing = [];
   if (plan) {
     missing.push(...plan.missing);
@@ -108,6 +108,16 @@ export function pricingSimulation(r, b) {
       : null;
   const addedLabor =
     laborTarget != null && includedLabor != null ? Math.max(0, laborTarget - includedLabor) : null;
+  // Multiplicar o custo exato da receita, incluindo trabalho adicional, antes de arredondar a unidade.
+  // Este parâmetro interno é usado apenas pelo simulador simplificado.
+  if (costMultiplierBps != null) {
+    integer(costMultiplierBps, 'o multiplicador', 100, 1000000);
+    price = batchCost != null && units > 0 && laborNumerator != null
+      ? ceil((BigInt(batchCost) * laborDenominator + (laborNumerator > 0n ? laborNumerator : 0n)) * BigInt(costMultiplierBps),
+          laborDenominator * BigInt(units) * 10000n)
+      : null;
+    if (price != null) integer(price, 'o preço calculado', 0, 10000000);
+  }
   const calculable = [batchCost, units, fixed, volume, feesBps, addedLabor].every((v) => v != null);
   const productiveMinutes = optional(b.productiveMinutes, 'os minutos produtivos mensais', 100000);
   const capacity =
