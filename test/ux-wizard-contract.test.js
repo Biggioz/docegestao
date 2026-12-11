@@ -148,3 +148,18 @@ test('GAST-ADAPT-001: selection starts empty, removes unavailable/duplicate IDs 
   assert.equal(read('../web/finance-planning.js'), read('../sites/docegestao/web/finance-planning.js'));
   assert.equal(read('../web/finance-visual.js'), read('../sites/docegestao/web/finance-visual.js'));
 });
+
+test('DIR-UX-INTERACT-001: ranked costs reconcile to engine total and unknown remains unknown', async () => {
+  for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+    const { rankedKnownCostRows } = await import(prefix + 'details.js');
+    const rows = [{label:'Farinha',cost:10},{label:'Chocolate',cost:160},{label:'Gás',cost:null},{label:'Açúcar',cost:0}];
+    const rank = rankedKnownCostRows(rows, 170);
+    assert.deepEqual(rank.map(x => x.label), ['Chocolate','Farinha','Açúcar','Gás']);
+    assert.deepEqual(rank.map(x => x.shareTenths), [941,59,0,null]);
+    assert.equal(rankedKnownCostRows(rows, 171), null);
+    assert.equal(rankedKnownCostRows(rows, 0), null);
+    assert.equal(rankedKnownCostRows([{label:'Inválido',cost:-1}],1), null);
+    assert.equal(rows[0].label, 'Farinha');
+  }
+  assert.equal(read('../web/details.js'), read('../sites/docegestao/web/details.js'));
+});
