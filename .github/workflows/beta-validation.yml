@@ -28,10 +28,20 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Regressao do servidor em ambiente descartavel
         run: npm test
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
       - name: Validar adaptacao Sites
         working-directory: sites/docegestao
         run: |
           npm ci --no-audit --no-fund
-          npm test
           cp .openai/hosting.example.json .openai/hosting.json
           npm run build
+          npm test
