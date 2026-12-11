@@ -39,6 +39,7 @@ export function simpleInput(form) {
     intent: b.intent,
     marginBps: n('simpleMargin', 100),
     price: n('simplePrice', 100),
+    multiplierBps: b.intent === 'multiple' ? n('simpleMultiplier', 10000) : undefined,
     costReductionBps: n('costReduction', 100),
     simulatedUnits: n('simulatedUnits'),
     month: b.month,
@@ -47,35 +48,24 @@ export function simpleInput(form) {
 export function renderSimpleSimulator(c) {
   const { state, h, field, select, formStart } = c,
     settings = state.me.financialSettings || {},
-    p = state.data.product.find((p) => p.id === c.productId),
+    p = state.data.product.find((p) => p.id === c.productId) || state.data.product.find((p) => !['archived', 'trashed'].includes(p.catalogStatus)),
     margin = p?.desiredMarginBps ?? settings.defaultMarginBps;
   return `<section class="card finance-simple" id="simulator"><div class="finance-panel-heading"><h2>${icon('trend')} Quanto devo cobrar pelo meu doce?</h2></div>${formStart('financial-simple')}${select(
     'Produto',
     'productId',
     state.data.product.map((p) => [p.id, p.name]),
-    c.productId,
-  )}<input type="hidden" name="month" value="${h(c.month)}"><div data-simple-result aria-live="polite"><p class="muted">Recuperando receita, tempo e referências da empresa…</p></div><label class="simple-intent">O que você quer entender?<select name="intent"><option value="margin">Ajustar minha margem</option><option value="price">Testar outro preço</option><option value="cost">E se eu reduzir meus custos?</option><option value="goal">Quantas unidades para minha meta?</option></select></label><div data-simple-control="margin">${field('Margem desejada (%)', 'simpleMargin', value(margin), 'number', 'min="0" max="99.99" step="0.01"')}</div><div data-simple-control="price" hidden>${field('Preço que quero testar (R$)', 'simplePrice', value(p?.price), 'number', 'min="0.01" step="0.01"')}</div><div data-simple-control="cost" hidden>${field('Redução hipotética nos materiais, energia e extras (%)', 'costReduction', 0, 'number', 'min="0" max="100" step="1"')}<small>Não altera compras ou a receita. Seu trabalho é mantido.</small></div><div data-simple-control="goal" hidden>${field('Quantidade de vendas do cenário · não é previsão', 'simulatedUnits', 100, 'number', 'min="1" max="10000000" step="1"')}</div><div class="simple-actions"><button type="button" class="ghost small" data-action="simple-reset">Restaurar simulação</button><button type="button" class="small" data-action="simple-price-review" disabled>Revisar e atualizar preço do produto</button></div><p data-simple-status role="status"></p></form></section>`;
+    p?.id || c.productId,
+  )}<input type="hidden" name="month" value="${h(c.month)}"><div data-simple-result aria-live="polite"><p class="muted">Recuperando receita, tempo e referências da empresa…</p></div><label class="simple-intent">O que você quer entender?<select name="intent"><option value="price" selected>Preço de venda</option><option value="margin">Margem desejada</option><option value="multiple">Multiplicador do custo</option><option value="cost">E se eu reduzir meus custos?</option><option value="goal">Quantas unidades para minha meta?</option></select></label><div data-simple-control="margin" hidden>${field('Margem desejada (%)', 'simpleMargin', value(margin), 'number', 'min="0" max="99.99" step="0.01"')}</div><div data-simple-control="price">${field('Preço que quero testar (R$)', 'simplePrice', value(p?.price), 'number', 'min="0.01" step="0.01"')}</div><div data-simple-control="multiple" hidden>${field('Multiplicador do custo (ex.: 2)', 'simpleMultiplier', '', 'number', 'min="0.01" max="100" step="0.01"')}<small>Sobre materiais, preparo e trabalho; taxas de venda são descontadas na margem.</small></div><div data-simple-control="cost" hidden>${field('Redução hipotética nos materiais, energia e extras (%)', 'costReduction', 0, 'number', 'min="0" max="100" step="1"')}<small>Não altera compras ou a receita. Seu trabalho é mantido.</small></div><div data-simple-control="goal" hidden>${field('Quantidade de vendas do cenário · não é previsão', 'simulatedUnits', 100, 'number', 'min="1" max="10000000" step="1"')}</div><div class="simple-actions"><button type="button" class="ghost small" data-action="simple-reset">Restaurar simulação</button><button type="button" class="small" data-action="simple-price-review" disabled>Revisar e atualizar preço do produto</button></div><p data-simple-status role="status"></p></form></section>`;
 }
 export function renderSimpleResult(s, c) {
   if (!s) return '<p class="muted">Confira os dados para atualizar o cenário.</p>';
   const cash = c.cash,
     selected = s.selected,
     exact = !s.missing.length,
-    price = s.intent === 'price' ? selected?.price : s.recommendation?.price;
-  const tiles = [
-    [
-      'Custo conhecido',
-      cash(s.variableUnitCost ?? s.knownUnitCost) +
-        (s.variableUnitCost == null ? ' · parcial' : ''),
-    ],
-    ['Preço atual', cash(s.baselinePrice)],
-    [
-      'Preço ' + (s.intent === 'price' ? 'testado' : 'sugerido'),
-      price == null ? 'A conferir' : cash(price),
-    ],
-    ['Sobra por unidade', exact && selected ? cash(selected.unitEconomicProfit) : 'A conferir'],
-  ];
-  return `<div class="simple-kpis">${tiles.map(([label, v]) => `<div><small>${label}</small><strong>${v}</strong></div>`).join('')}</div><p class="simple-scope">${c.h(s.scope)}</p>${exact && selected ? `<p class="simple-margin">Margem de contribuição deste cenário: <strong>${c.hiddenMoney ? '••••' : (selected.marginBps / 100).toLocaleString('pt-BR') + '%'}</strong></p>` : ''}${exact && selected ? `<div class="simple-scenario"><strong>Em ${selected.monthlyUnits} unidades</strong><span>${cash(selected.monthly?.economicProfit)} para cobrir contas e resultado</span><small>Se vender essa quantidade, neste preço e nestas condições. Não é previsão.</small></div>` : ''}${s.missing.length ? `<div class="simple-next"><strong>Ainda não consigo recomendar um preço completo.</strong><span>Falta conferir: ${c.h(s.missing.slice(0, 3).join(', '))}${s.missing.length > 3 ? ' e outras informações' : ''}.</span></div>` : ''}<details class="optional"><summary>De onde vêm estes dados?</summary><div class="simple-sources"><button type="button" data-action="recipe-work" data-id="${c.h(s.productId)}">Receita v${s.recipeNumber ?? 'a cadastrar'} · tempo ativo ${s.sources.recipe.activeMinutes ?? 'a informar'} min</button><a href="${c.h(routeHref('settings', { section: 'finance-settings', product: s.productId, returnTo: routeHref('finance', { product: s.productId, month: c.month }) }))}">Minha empresa · hora ${cash(s.sources.settings.hourlyTarget)} · taxas e referências</a><button type="button" data-action="product-pricing" data-id="${c.h(s.productId)}">Margem · ${s.sources.margin.origin === 'simulation' ? 'cenário em teste' : s.sources.margin.origin === 'product' ? 'produto' : 'referência da empresa'}</button><a href="${c.h(routeHref('cost', { product: s.productId, returnTo: routeHref('finance', { product: s.productId, month: c.month }) }))}">Ingredientes, custos e fontes de preço</a></div></details>`;
+    price = selected?.price,
+    costHref = c.h(routeHref('cost', { product: s.productId, returnTo: routeHref('finance', { product: s.productId, month: c.month, section: 'simulator' }) })),
+    margin = exact && selected?.marginBps != null ? (c.hiddenMoney ? '••••' : (selected.marginBps / 100).toLocaleString('pt-BR') + '%') : 'A conferir';
+  return `<div class="simple-kpis"><div><small>${exact ? 'Custo por unidade' : 'Custo conhecido · parcial'}</small><strong><a href="${costHref}">${cash(s.variableUnitCost ?? s.knownUnitCost)} ${icon('arrow')}</a></strong></div><div><small>${s.intent === 'price' ? 'Vou vender por' : 'Preço do cenário'}</small><strong>${price == null ? 'A conferir' : cash(price)}</strong></div><div><small>Minha margem</small><strong>${margin}</strong></div><div><small>Fico com</small><strong>${exact && selected ? cash(selected.unitEconomicProfit) : 'A conferir'}</strong><small>Antes das despesas fixas</small></div></div><p class="simple-scope">${c.h(s.scope)}</p>${exact && selected ? `<details class="optional"><summary>Resultado no mês simulado</summary><div class="simple-scenario"><strong>Em ${selected.monthlyUnits} unidades</strong><span>${cash(selected.monthly?.economicProfit)} para cobrir contas e resultado</span><small>Se vender essa quantidade, neste preço e nestas condições. Não é previsão.</small></div></details>` : ''}${s.missing.length ? `<div class="simple-next"><strong>Ainda não consigo recomendar um preço completo.</strong><span>Falta conferir: ${c.h(s.missing.slice(0, 3).join(', '))}${s.missing.length > 3 ? ' e outras informações' : ''}.</span></div>` : ''}<details class="optional"><summary>De onde vêm estes dados?</summary><div class="simple-sources"><button type="button" data-action="recipe-work" data-id="${c.h(s.productId)}">Receita v${s.recipeNumber ?? 'a cadastrar'} · tempo ativo ${s.sources.recipe.activeMinutes ?? 'a informar'} min</button><a href="${c.h(routeHref('settings', { section: 'finance-settings', product: s.productId, returnTo: routeHref('finance', { product: s.productId, month: c.month }) }))}">Minha empresa · hora ${cash(s.sources.settings.hourlyTarget)} · taxas e referências</a><button type="button" data-action="product-pricing" data-id="${c.h(s.productId)}">Margem · ${s.sources.margin.origin === 'simulation' ? 'cenário em teste' : s.sources.margin.origin === 'product' ? 'produto' : 'referência da empresa'}</button><a href="${c.h(routeHref('cost', { product: s.productId, returnTo: routeHref('finance', { product: s.productId, month: c.month }) }))}">Ingredientes, custos e fontes de preço</a></div></details>`;
 }
 export function simpleNext(s, c) {
   const why =
