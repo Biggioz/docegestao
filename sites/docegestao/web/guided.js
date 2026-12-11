@@ -35,9 +35,15 @@ export function guidedFlow(c, productId = '') {
       [
         {
           label: 'Ingredientes',
-          title: 'O que você prepara?',
-          hint: 'Comece pelo que sabe. Preço de venda, foto e custos complementares podem ficar para depois.',
-          content: `<div class="fields">${select('Produto do catálogo · opcional', 'productId', [['', 'Cadastrar um novo doce'], ...state.data.product.filter((p) => p.kind !== 'resale').map((p) => [p.id, p.name])], productId)}${field('Nome do doce', 'name', p?.name || '', 'text', 'required maxlength="120" placeholder="Ex.: Brownie tradicional"')}${select(
+          title: 'O que vai na receita?',
+          hint: 'Use ingredientes cadastrados ou adicione os que faltam.'
+          content: `<div class="fields">${select('Produto', 'productId', [['', 'Novo doce'], ...state.data.product.filter((p) => p.kind !== 'resale').map((p) => [p.id, p.name])], productId)}${field('Nome do doce', 'name', p?.name || '', 'text', 'required maxlength="120" placeholder="Ex.: Brownie tradicional"')}<p class="muted small-note">Revende pronto? Use Cadastrar produto: não precisa de receita de fabricação.</p><div class="fields">${field('Rendimento da receita (unidades)', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<div id="guided-lines">${(rec?.lines || [{}]).map((l) => guidedLine(c, l)).join('')}</div>${c.button('Adicionar ingrediente', 'add-guided-line', '', 'small')}</div></div>`,
+        },
+        {
+          label: 'Preparo e custos',
+          title: 'Preparo e custos',
+          hint: 'Trabalho e equipamentos ficam separados. Pode completar depois.',
+          content: `<div class="fields">${select(
             'Como você prepara?',
             'preparation',
             [
@@ -46,18 +52,12 @@ export function guidedFlow(c, productId = '') {
               ['cold', 'Sem aquecimento'],
             ],
             rec?.preparation || 'baked',
-          )}<p class="muted small-note">Revende pronto? Use Cadastrar produto: não precisa de receita de fabricação.</p><div class="fields">${field('Quantos doces esta receita rende?', 'yield', rec?.yield || '', 'number', 'required min="1" max="100000" step="1"')}<div id="guided-lines">${(rec?.lines || [{}]).map((l) => guidedLine(c, l)).join('')}</div>${c.button('Adicionar ingrediente', 'add-guided-line', '', 'small')}</div></div>`,
-        },
-        {
-          label: 'Preparo e custos',
-          title: 'Preparo e custos',
-          hint: 'Trabalho e equipamentos ficam separados. Pode completar depois.',
-          content: kitchenForm(c, rec),
+          )}</div>` + kitchenForm(c, rec),
         },
         {
           label: 'Resultado',
           title: 'Resultado da receita',
-          hint: 'O sistema calcula o que já sabe e mostra o que falta. Salvar não movimenta estoque nem dinheiro.',
+          hint: 'Confira o custo e o rendimento antes de salvar.',
           content:
             '<div data-review></div>' +
             c.check(
@@ -65,7 +65,7 @@ export function guidedFlow(c, productId = '') {
               'costsReviewed',
               rec?.work?.costsReviewed,
             ) +
-            '<div class="notice">O custo permanecerá parcial enquanto energia, embalagem e demais componentes aplicáveis não forem conferidos. Você poderá completar na receita.</div>',
+            '<p class="muted small-note">Custos não conferidos permanecem parciais. Salvar não movimenta estoque nem dinheiro.</p>',
         },
       ],
       'Salvar receita',
