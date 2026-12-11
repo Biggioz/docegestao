@@ -163,3 +163,43 @@ test('DIR-UX-INTERACT-001: ranked costs reconcile to engine total and unknown re
   }
   assert.equal(read('../web/details.js'), read('../sites/docegestao/web/details.js'));
 });
+
+test('GAST-ADAPT-001: recipe form sends monetary inputs in cents; unknown and confirmed zero remain distinct', async () => {
+  const OriginalFormData = globalThis.FormData;
+  try {
+    for (const prefix of ['../web/', '../sites/docegestao/web/']) {
+      const { kitchenInput } = await import(prefix + 'kitchen.js');
+      const fields = new Map();
+      globalThis.FormData = class {
+        *[Symbol.iterator]() { yield* fields; }
+      };
+      const form = {elements: [], querySelectorAll: () => []};
+      const input = (values) => {
+        fields.clear();
+        for (const [key, value] of Object.entries(values)) fields.set(key, value);
+        return kitchenInput(form, {});
+      };
+      const known = input({extraKinds:'water,cleaning', extra:'12.34', includedLabor:'1.50', extraComplete:'on'});
+      assert.equal(known.extra, 1234);
+      assert.equal(known.includedLabor, 150);
+      assert.equal(known.extraComplete, true);
+      const unknown = input({extraKinds:'water', extra:'', includedLabor:''});
+      assert.equal(unknown.extra, null);
+      assert.equal(unknown.includedLabor, null);
+      assert.equal(unknown.extraComplete, false);
+      const zero = input({extraKinds:'none', extra:'', includedLabor:'0'});
+      assert.equal(zero.extra, 0);
+      assert.equal(zero.extraComplete, true);
+      const hidden = input({extraKinds:'', extra:'15', extraComplete:'on'});
+      assert.equal(hidden.extra, null);
+      assert.equal(hidden.extraComplete, false);
+      assert.ok(read(prefix + 'preparation.js').includes("['water', 'Água']"));
+      assert.ok(read(prefix + 'app.js').includes("if (wasNone || !values.size) form.elements.extra.value = '';"));
+    }
+  } finally {
+    globalThis.FormData = OriginalFormData;
+  }
+  for (const file of ['guided.js','kitchen.js','preparation.js']) {
+    assert.equal(read('../web/' + file), read('../sites/docegestao/web/' + file));
+  }
+});
